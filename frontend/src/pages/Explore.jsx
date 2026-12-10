@@ -106,7 +106,7 @@ const Explore = () => (
 
             <h1 className="text-4xl font-light leading-none tracking-tight text-white sm:text-5xl lg:text-6xl">
               Explore{" "}
-              <span className="font-medium text-cyan-400">Cosmovoid</span>
+              <span className="font-medium text-white">Cosmovoid</span>
             </h1>
 
             <p className="max-w-xl text-sm leading-7 text-zinc-400">
@@ -153,14 +153,14 @@ const Explore = () => (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="group flex flex-col justify-between border border-white/10 bg-white/[0.02] p-6 transition-colors duration-300 hover:border-cyan-400/30 hover:bg-white/[0.04]"
+                  className="group flex flex-col justify-between border border-white/10 bg-white/[0.02] p-6 transition-colors duration-300 hover:border-white/30 hover:bg-white/[0.04]"
                 >
                   <div className="flex items-start gap-4">
-                    <span className="flex size-10 shrink-0 items-center justify-center bg-black/40 text-zinc-400 transition-colors duration-300 group-hover:text-cyan-400">
+                    <span className="flex size-10 shrink-0 items-center justify-center bg-black/40 text-zinc-400 transition-colors duration-300 group-hover:text-white">
                       <item.Icon className="size-4" aria-hidden />
                     </span>
                     <div>
-                      <p className="text-base font-medium text-white transition-colors duration-300 group-hover:text-cyan-400">
+                      <p className="text-base font-medium text-white transition-colors duration-300 group-hover:text-white">
                         {item.label}
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-zinc-500 transition-colors duration-300 group-hover:text-zinc-400">
@@ -170,7 +170,7 @@ const Explore = () => (
                   </div>
 
                   <div className="mt-6 flex justify-end">
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 transition-colors duration-300 group-hover:text-cyan-400">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 transition-colors duration-300 group-hover:text-white">
                       Enter →
                     </span>
                   </div>

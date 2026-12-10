@@ -412,7 +412,7 @@ const Gallery = () => {
               <span className="rounded-full border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-zinc-300">
                 {photoLoading ? (
                   <span className="flex items-center gap-2">
-                    <span className="inline-block h-2 w-2 animate-spin rounded-full border border-cyan-300 border-t-transparent" />
+                    <span className="inline-block h-2 w-2 animate-spin rounded-full border border-white border-t-transparent" />
                     Loading…
                   </span>
                 ) : (
@@ -424,7 +424,7 @@ const Gallery = () => {
                 type="button"
                 onClick={() => goToSet(currentSet + 1)}
                 disabled={photoLoading || !canGoNext}
-                className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2.5 text-sm font-medium text-cyan-100 transition-colors hover:bg-cyan-300/18 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-white/18 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Next set
                 <FaChevronRight className="size-3" />
@@ -447,7 +447,7 @@ const Gallery = () => {
               <article className="group grid overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-950 shadow-[0_20px_56px_rgba(0,0,0,0.4)] lg:grid-cols-[1fr_480px]">
                 <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-cyan-300/25 bg-cyan-300/[0.1] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-cyan-300">
+                    <span className="rounded-full border border-white/25 bg-white/[0.1] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white">
                       Astronomy Picture of the Day
                     </span>
                     <span className="text-xs text-zinc-500">
@@ -468,7 +468,7 @@ const Gallery = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedPhoto(hero)}
-                    className="w-fit inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-5 py-2.5 text-sm font-medium text-cyan-100 transition-colors hover:bg-cyan-300/18 hover:text-white"
+                    className="w-fit inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-white/18 hover:text-white"
                   >
                     <FaExpandAlt className="size-3" />
                     Read more
@@ -563,7 +563,7 @@ const Gallery = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedPhoto(photo)}
-                      className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-sm font-medium text-cyan-100 transition-colors hover:bg-cyan-300/18 hover:text-white"
+                      className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium text-zinc-100 transition-colors hover:bg-white/18 hover:text-white"
                     >
                       <FaExpandAlt className="size-3" />
                       Read more
@@ -588,7 +588,7 @@ const Gallery = () => {
                 type="button"
                 onClick={() => goToSet(currentSet + 1)}
                 disabled={photoLoading || !canGoNext}
-                className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-5 py-2.5 text-sm font-medium text-cyan-100 transition-colors hover:bg-cyan-300/18 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-white/18 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Next
                 <FaChevronRight className="size-3" />

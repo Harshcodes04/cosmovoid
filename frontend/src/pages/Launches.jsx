@@ -9,7 +9,7 @@ const STATUS_MAP = {
   1: {
     label: "Go",
     pill: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-    dot: "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]",
+    dot: "bg-emerald-400",
   },
   2: {
     label: "TBD",
@@ -33,8 +33,8 @@ const STATUS_MAP = {
   },
   6: {
     label: "In Flight",
-    pill: "border-cyan-400/25 bg-cyan-400/10 text-cyan-300",
-    dot: "bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)] animate-pulse",
+    pill: "border-white/25 bg-white/10 text-white",
+    dot: "bg-white",
   },
   7: {
     label: "Partial",
@@ -131,11 +131,10 @@ const LaunchCard = ({ launch }) => {
           </div>
         )}
         {/* top shimmer on hover */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         {/* live badge */}
         {hasWebcast && (
-          <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-black/60 px-2.5 py-1 text-[9px] font-medium uppercase tracking-widest text-cyan-300 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400" />
+          <div className="absolute right-3 top-3 flex items-center rounded-full border border-white/25 bg-black/60 px-2.5 py-1 text-[9px] font-medium uppercase tracking-widest text-white backdrop-blur-sm">
             Live
           </div>
         )}
@@ -324,7 +323,7 @@ export default function Launches() {
                 onClick={() => setAgency(a)}
                 className={`rounded-full border px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-all ${
                   agency === a
-                    ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-300"
+                    ? "border-white/40 bg-white/10 text-white"
                     : "border-white/8 bg-white/3 text-zinc-500 hover:border-white/15 hover:text-zinc-300"
                 }`}
               >

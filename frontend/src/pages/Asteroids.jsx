@@ -122,7 +122,7 @@ const AsteroidCard = ({ asteroid, onClick }) => {
         {/* threat dot */}
         <div className="flex shrink-0 flex-col items-center gap-1.5">
           <span
-            className={`h-2.5 w-2.5 rounded-full ${threat.dot} shadow-[0_0_8px_currentColor]`}
+            className={`h-2.5 w-2.5 rounded-full ${threat.dot}`}
           />
           <span
             className={`text-[9px] font-semibold uppercase tracking-widest ${threat.color}`}
@@ -294,7 +294,7 @@ const DetailModal = ({ asteroid, onClose }) => {
             href={asteroid.nasa_jpl_url}
             target="_blank"
             rel="noreferrer"
-            className="text-sm font-medium text-cyan-400 transition-colors hover:text-white"
+            className="text-sm font-medium text-zinc-200 transition-colors hover:text-white"
           >
             View full orbit data on NASA JPL →
           </a>
@@ -418,7 +418,7 @@ const Asteroids = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name…"
-              className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-cyan-300/40 transition-colors"
+              className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/40 transition-colors"
             />
 
             {/* filter pills */}
@@ -433,7 +433,7 @@ const Asteroids = () => {
                 onClick={() => setFilter(key)}
                 className={`rounded-full border px-4 py-2 text-sm transition-colors ${
                   filter === key
-                    ? "border-cyan-300/35 bg-cyan-300/12 text-cyan-100"
+                    ? "border-white/35 bg-white/12 text-white"
                     : "border-white/10 bg-white/[0.05] text-zinc-400 hover:bg-white/10 hover:text-white"
                 }`}
               >

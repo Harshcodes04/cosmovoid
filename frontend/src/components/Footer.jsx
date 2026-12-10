@@ -52,8 +52,8 @@ const DATA_SOURCES = [
 const Footer = () => (
   <footer className="relative overflow-hidden border-t border-white/[0.06]">
     <div className="absolute inset-0 bg-gradient-to-b from-[#080808] via-[#080808] to-[#050505]" />
-    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/30 to-transparent" />
-    <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-cyan-500/[0.05] blur-[100px]" />
+    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+    <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-white/[0.05] blur-[100px]" />
     <div className="pointer-events-none absolute -right-24 top-8 h-96 w-96 rounded-full bg-violet-500/[0.04] blur-[120px]" />
     <div className="pointer-events-none absolute bottom-0 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-zinc-600/[0.06] blur-[80px]" />
 
@@ -69,7 +69,7 @@ const Footer = () => (
             <span className="text-xl font-bold tracking-[0.3em] text-white transition-opacity group-hover:opacity-80 sm:text-2xl">
               COSMO
             </span>
-            <span className="text-xl font-bold tracking-[0.3em] text-cyan-300 transition-opacity group-hover:opacity-80 sm:text-2xl">
+            <span className="text-xl font-bold tracking-[0.3em] text-white transition-opacity group-hover:opacity-80 sm:text-2xl">
               VOID
             </span>
           </Link>
@@ -79,11 +79,7 @@ const Footer = () => (
             and personal mission logs — all in one orbit.
           </p>
 
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-4 py-2 text-[10px] uppercase tracking-[0.24em] text-cyan-300">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-50" />
-              <span className="relative inline-flex size-2 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,0.9)]" />
-            </span>
+          <span className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/[0.07] px-4 py-2 text-[10px] uppercase tracking-[0.24em] text-white">
             Systems online
           </span>
 

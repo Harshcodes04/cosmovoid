@@ -4,9 +4,9 @@ import { getSkyEvents } from "../api/space";
 const TYPE_META = {
   meteor_shower: {
     label: "Meteor Shower",
-    color: "text-cyan-300",
-    bg: "bg-cyan-300/10 border-cyan-300/20",
-    dot: "bg-cyan-400",
+    color: "text-white",
+    bg: "bg-white/10 border-white/20",
+    dot: "bg-white",
   },
   planet: {
     label: "Planetary Event",
@@ -233,8 +233,8 @@ const DetailModal = ({ event, onClose }) => {
           </div>
 
           {event.tips && (
-            <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.05] p-4">
-              <p className="text-[10px] uppercase tracking-widest text-cyan-600">
+            <div className="rounded-xl border border-white/15 bg-white/[0.05] p-4">
+              <p className="text-[10px] uppercase tracking-widest text-zinc-400">
                 Viewing tip
               </p>
               <p className="mt-1 text-sm text-zinc-300">{event.tips}</p>

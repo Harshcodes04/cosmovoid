@@ -66,7 +66,7 @@ const AstronautCard = ({ astronaut: rawAstronaut }) => {
     Active: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
     Retired: "border-zinc-500/30 bg-zinc-500/10 text-zinc-400",
     Deceased: "border-zinc-700/50 bg-zinc-800/50 text-zinc-500",
-    "In Training": "border-cyan-400/30 bg-cyan-400/10 text-cyan-300",
+    "In Training": "border-white/30 bg-white/10 text-white",
   };
 
   const statusName = astronaut.status?.name || "Unknown";
@@ -97,8 +97,7 @@ const AstronautCard = ({ astronaut: rawAstronaut }) => {
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-zinc-950 to-transparent" />
 
         {astronaut.in_space && (
-          <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-black/60 px-2.5 py-1 text-[9px] font-medium uppercase tracking-widest text-cyan-300 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400" />
+          <div className="absolute right-3 top-3 flex items-center rounded-full border border-white/25 bg-black/60 px-2.5 py-1 text-[9px] font-medium uppercase tracking-widest text-white backdrop-blur-sm">
             In Space
           </div>
         )}
@@ -226,7 +225,7 @@ export default function Crew() {
                 onClick={() => setFilter(f)}
                 className={`rounded-full border px-4 py-1.5 text-xs font-medium uppercase tracking-[0.15em] transition-all ${
                   filter === f
-                    ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-300"
+                    ? "border-white/40 bg-white/10 text-white"
                     : "border-white/8 bg-white/3 text-zinc-500 hover:border-white/15 hover:text-zinc-300"
                 }`}
               >

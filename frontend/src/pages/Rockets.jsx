@@ -8,12 +8,10 @@ const fmt = (n, unit = "") =>
 const statusConfig = {
   active: {
     label: "Active",
-    dot: "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]",
     pill: "border-emerald-400/25 bg-emerald-400/10 text-emerald-200",
   },
   inactive: {
     label: "Retired",
-    dot: "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]",
     pill: "border-amber-400/25 bg-amber-400/10 text-amber-200",
   },
 };
@@ -96,9 +94,8 @@ const RocketCard = ({ rocket, index }) => {
         {/* status badge */}
         <div className="absolute left-4 top-4">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium backdrop-blur-md ${status.pill}`}
+            className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium backdrop-blur-md ${status.pill}`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
             {status.label}
           </span>
         </div>
@@ -159,7 +156,7 @@ const RocketCard = ({ rocket, index }) => {
           <span className="text-xs text-zinc-600">
             First flight {rocket.first_flight || "unknown"}
           </span>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-400 transition-colors group-hover:text-cyan-300">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 transition-colors group-hover:text-white">
             View specs
             <svg
               className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"

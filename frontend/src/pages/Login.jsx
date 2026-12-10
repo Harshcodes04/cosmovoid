@@ -45,7 +45,7 @@ const Login = () => {
       <div className="relative z-10 p-6">
         <Link to="/" className="inline-flex items-center gap-0.5">
           <span className="text-lg font-bold tracking-[0.24em] text-white">COSMO</span>
-          <span className="text-lg font-bold tracking-[0.24em] text-cyan-300">VOID</span>
+          <span className="text-lg font-bold tracking-[0.24em] text-white">VOID</span>
         </Link>
       </div>
 
@@ -72,7 +72,7 @@ const Login = () => {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="pilot@cosmovoid.space"
-                  className="w-full px-4 py-3 bg-transparent border border-white/10 rounded-lg outline-none focus:border-cyan-400/60 transition"
+                  className="w-full px-4 py-3 bg-transparent border border-white/10 rounded-lg outline-none focus:border-white/60 transition"
                   required
                 />
                 <span className="absolute -top-2 left-3 bg-[#0a0a0a] px-1 text-xs text-white/50">
@@ -85,7 +85,7 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your star-map key"
-                  className="w-full px-4 py-3 bg-transparent border border-white/10 rounded-lg outline-none focus:border-cyan-400/60 transition"
+                  className="w-full px-4 py-3 bg-transparent border border-white/10 rounded-lg outline-none focus:border-white/60 transition"
                   required
                 />
                 <span className="absolute -top-2 left-3 bg-[#0a0a0a] px-1 text-xs text-white/50">
@@ -93,7 +93,7 @@ const Login = () => {
                 </span>
               </div>
               <div className="flex justify-end">
-                <Link to="/forgot-password" className="text-xs text-white/40 hover:text-cyan-400 transition-colors">
+                <Link to="/forgot-password" className="text-xs text-white/40 hover:text-white transition-colors">
                   Forgot password?
                 </Link>
               </div>
@@ -107,7 +107,7 @@ const Login = () => {
             </form>
             <p className="text-center text-sm text-white/50">
               New here?{" "}
-              <Link to="/signup" className="text-cyan-400 hover:underline">
+              <Link to="/signup" className="text-white hover:underline">
                 Create your logbook
               </Link>
             </p>

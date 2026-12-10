@@ -216,7 +216,7 @@ const MediaCarousel = ({ images = [], videos = [], name = "" }) => {
 const StatCard = ({ label, value, sub, accent = "violet" }) => {
   const accents = {
     violet: "border-violet-400/15 bg-violet-400/5",
-    cyan: "border-cyan-400/15 bg-cyan-400/5",
+    white: "border-white/15 bg-white/5",
     amber: "border-amber-400/15 bg-amber-400/5",
     emerald: "border-emerald-400/15 bg-emerald-400/5",
   };
@@ -329,12 +329,10 @@ const RocketDetails = () => {
   const statusCfg = rocket.active
     ? {
         label: "Active",
-        dot: "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]",
         text: "text-emerald-300",
       }
     : {
         label: "Retired",
-        dot: "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]",
         text: "text-amber-300",
       };
 
@@ -379,9 +377,8 @@ const RocketDetails = () => {
                 {rocket.name}
               </h1>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-medium backdrop-blur-md ${statusCfg.text}`}
+                className={`inline-flex items-center rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-medium backdrop-blur-md ${statusCfg.text}`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${statusCfg.dot}`} />
                 {statusCfg.label}
               </span>
             </div>
@@ -441,7 +438,7 @@ const RocketDetails = () => {
             label="Diameter"
             value={fmt(rocket.diameter?.meters, " m")}
             sub={fmt(rocket.diameter?.feet, " ft")}
-            accent="cyan"
+            accent="white"
           />
           <StatCard
             label="Mass"

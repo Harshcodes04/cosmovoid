@@ -75,7 +75,7 @@ const Journal = () => {
                   Your written orbit
                 </h1>
                 {!loading && entries.length > 0 && (
-                  <span className="self-start mt-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-2.5 py-0.5 text-xs font-semibold text-cyan-200">
+                  <span className="self-start mt-2 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white">
                     {entries.length}
                   </span>
                 )}
@@ -152,7 +152,7 @@ const Journal = () => {
                     </div>
                   ) : null}
 
-                  <span className="mt-5 inline-flex text-sm font-medium text-cyan-200 transition-colors group-hover:text-white">
+                  <span className="mt-5 inline-flex text-sm font-medium text-zinc-300 transition-colors group-hover:text-white">
                     Open entry
                   </span>
                 </Link>

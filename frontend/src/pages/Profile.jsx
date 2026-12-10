@@ -70,7 +70,7 @@ export default function Profile() {
         <Navbar />
       </header>
       <main className="relative min-h-screen overflow-x-hidden px-6 pb-24 pt-16 md:px-12 lg:px-20 xl:px-32">
-        <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.02] p-8 md:p-12 space-y-10 shadow-[0_0_50px_rgba(34,211,238,0.03)]">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.02] p-8 md:p-12 space-y-10 shadow-[0_0_50px_rgba(255,255,255,0.03)]">
           {/* Header */}
           <h1 className="text-3xl font-light text-white pb-2">Your Profile</h1>
 
@@ -100,7 +100,7 @@ export default function Profile() {
                 <button
                   type="button"
                   onClick={() => setBioEdit(true)}
-                  className="text-sm text-cyan-400 transition-colors duration-500 hover:text-cyan-300"
+                  className="text-sm text-white transition-colors duration-500 hover:text-zinc-300"
                 >
                   Edit
                 </button>
@@ -114,7 +114,7 @@ export default function Profile() {
                   onChange={(e) => setBio(e.target.value)}
                   maxLength={300}
                   rows={4}
-                  className="w-full resize-none border border-white/10 bg-white/[0.02] p-4 text-white outline-none focus:border-cyan-400/50"
+                  className="w-full resize-none border border-white/10 bg-white/[0.02] p-4 text-white outline-none focus:border-white/50"
                   placeholder="Tell us about yourself..."
                 />
                 <div className="flex items-center justify-between">
@@ -137,7 +137,7 @@ export default function Profile() {
                       type="button"
                       onClick={handleSaveBio}
                       disabled={savingBio}
-                      className="text-cyan-400 transition-colors duration-500 hover:text-cyan-300"
+                      className="text-white transition-colors duration-500 hover:text-zinc-300"
                     >
                       {savingBio ? "Saving..." : "Save"}
                     </button>

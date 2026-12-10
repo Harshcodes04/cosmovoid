@@ -64,7 +64,7 @@ function StarCanvas() {
           y: sh.y - Math.sin(sh.angle) * sh.len,
         };
         const grad = ctx.createLinearGradient(tail.x, tail.y, sh.x, sh.y);
-        grad.addColorStop(0, `rgba(103,232,249,0)`);
+        grad.addColorStop(0, `rgba(255,255,255,0)`);
         grad.addColorStop(1, `rgba(200,230,255,${sh.alpha})`);
         ctx.beginPath();
         ctx.moveTo(tail.x, tail.y);
@@ -107,7 +107,7 @@ function LostCraft() {
     <div
       style={{
         animation: "craftDrift 6s ease-in-out infinite",
-        filter: "drop-shadow(0 0 22px rgba(103,232,249,0.55))",
+        filter: "drop-shadow(0 0 22px rgba(255,255,255,0.55))",
         marginBottom: "2rem",
       }}
     >
@@ -124,7 +124,7 @@ function LostCraft() {
           cy="98"
           rx="14"
           ry="5"
-          fill="rgba(103,232,249,0.18)"
+          fill="rgba(255,255,255,0.18)"
           style={{ animation: "enginePulse 1.4s ease-in-out infinite" }}
         />
         {/* Thruster flame */}
@@ -146,20 +146,20 @@ function LostCraft() {
         <path
           d="M42 72 L30 88 L44 80 Z"
           fill="url(#wingGrad)"
-          stroke="rgba(103,232,249,0.4)"
+          stroke="rgba(255,255,255,0.4)"
           strokeWidth="0.8"
         />
         <path
           d="M78 72 L90 88 L76 80 Z"
           fill="url(#wingGrad)"
-          stroke="rgba(103,232,249,0.4)"
+          stroke="rgba(255,255,255,0.4)"
           strokeWidth="0.8"
         />
         {/* Nose */}
         <path d="M60 28 L74 46 L46 46 Z" fill="url(#noseGrad)" />
         {/* Detail lines */}
-        <line x1="48" y1="60" x2="48" y2="82" stroke="rgba(103,232,249,0.25)" strokeWidth="0.8" />
-        <line x1="72" y1="60" x2="72" y2="82" stroke="rgba(103,232,249,0.25)" strokeWidth="0.8" />
+        <line x1="48" y1="60" x2="48" y2="82" stroke="rgba(255,255,255,0.25)" strokeWidth="0.8" />
+        <line x1="72" y1="60" x2="72" y2="82" stroke="rgba(255,255,255,0.25)" strokeWidth="0.8" />
 
         <defs>
           <linearGradient id="bodyGrad" x1="42" y1="32" x2="78" y2="96" gradientUnits="userSpaceOnUse">
@@ -180,7 +180,7 @@ function LostCraft() {
             <stop offset="100%" stopColor="#6db8e8" />
           </linearGradient>
           <linearGradient id="flameGrad" x1="60" y1="86" x2="60" y2="104" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#67e8f9" />
+            <stop offset="0%" stopColor="#ffffff" />
             <stop offset="60%" stopColor="#a78bfa" />
             <stop offset="100%" stopColor="transparent" />
           </linearGradient>
@@ -201,8 +201,8 @@ function SignalDots() {
             width: 7,
             height: 7,
             borderRadius: "50%",
-            background: "rgba(103,232,249,0.9)",
-            boxShadow: "0 0 10px rgba(103,232,249,0.8)",
+            background: "rgba(255,255,255,0.9)",
+            boxShadow: "0 0 10px rgba(255,255,255,0.8)",
             animation: `signalBlink 1.8s ease-in-out ${i * 0.3}s infinite`,
           }}
         />
@@ -219,7 +219,7 @@ function OrbitRing() {
         width: 340,
         height: 340,
         borderRadius: "50%",
-        border: "1px solid rgba(103,232,249,0.12)",
+        border: "1px solid rgba(255,255,255,0.12)",
         top: "50%",
         left: "50%",
         transform: "translate(-50%, -50%)",
@@ -270,8 +270,8 @@ function OrbitRingOuter() {
           width: 6,
           height: 6,
           borderRadius: "50%",
-          background: "rgba(103,232,249,0.6)",
-          boxShadow: "0 0 8px rgba(103,232,249,0.5)",
+          background: "rgba(255,255,255,0.6)",
+          boxShadow: "0 0 8px rgba(255,255,255,0.5)",
         }}
       />
     </div>
@@ -318,9 +318,9 @@ const NotFound = () => {
           to   { transform: translate(-50%, -50%) rotate(360deg); }
         }
         @keyframes glitchNum {
-          0%, 90%, 100% { clip-path: none; transform: none; text-shadow: 0 0 60px rgba(103,232,249,0.35); }
+          0%, 90%, 100% { clip-path: none; transform: none; text-shadow: 0 0 60px rgba(255,255,255,0.35); }
           91%  { clip-path: inset(10% 0 60% 0); transform: translateX(-6px); text-shadow: 4px 0 0 rgba(167,139,250,0.8); }
-          93%  { clip-path: inset(60% 0 5%  0); transform: translateX(6px);  text-shadow: -4px 0 0 rgba(103,232,249,0.8); }
+          93%  { clip-path: inset(60% 0 5%  0); transform: translateX(6px);  text-shadow: -4px 0 0 rgba(255,255,255,0.8); }
           95%  { clip-path: none; transform: none; }
         }
         @keyframes fadeSlideUp {
@@ -392,7 +392,7 @@ const NotFound = () => {
               width: 480,
               height: 480,
               borderRadius: "50%",
-              background: "rgba(103,232,249,0.055)",
+              background: "rgba(255,255,255,0.055)",
               filter: "blur(80px)",
               animation: "nebulaShift 14s ease-in-out infinite",
             }}
@@ -458,7 +458,6 @@ const NotFound = () => {
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 10,
               borderRadius: 999,
               border: "1px solid rgba(255,255,255,0.1)",
               background: "rgba(255,255,255,0.05)",
@@ -472,17 +471,6 @@ const NotFound = () => {
               marginBottom: "1.5rem",
             }}
           >
-            <span
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                background: "#f87171",
-                boxShadow: "0 0 12px rgba(248,113,113,0.8)",
-                display: "inline-block",
-                animation: "signalBlink 2s ease-in-out infinite",
-              }}
-            />
             Signal Lost — Sector 404
           </div>
 
@@ -592,10 +580,10 @@ const NotFound = () => {
                 alignItems: "center",
                 gap: 8,
                 borderRadius: 999,
-                border: "1px solid rgba(103,232,249,0.2)",
-                background: "rgba(103,232,249,0.06)",
+                border: "1px solid rgba(255,255,255,0.2)",
+                background: "rgba(255,255,255,0.06)",
                 backdropFilter: "blur(12px)",
-                color: "#67e8f9",
+                color: "#ffffff",
                 padding: "12px 26px",
                 fontSize: "0.875rem",
                 fontWeight: 500,
@@ -640,7 +628,7 @@ const NotFound = () => {
                     style={{
                       fontSize: "1rem",
                       fontWeight: 600,
-                      color: "#67e8f9",
+                      color: "#ffffff",
                       fontVariantNumeric: "tabular-nums",
                     }}
                   >
@@ -675,7 +663,7 @@ const NotFound = () => {
                 <div
                   style={{
                     height: "100%",
-                    background: "linear-gradient(90deg, #67e8f9, #a78bfa)",
+                    background: "linear-gradient(90deg, #ffffff, #a1a1aa)",
                     borderRadius: 4,
                     transformOrigin: "left",
                     animation: `progressBar ${15}s linear forwards`,

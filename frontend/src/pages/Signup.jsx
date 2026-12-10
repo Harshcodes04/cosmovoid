@@ -15,7 +15,7 @@ const Field = ({ label, type = "text", value, onChange, placeholder, autoFocus }
       placeholder={placeholder}
       autoFocus={autoFocus}
       required
-      className="w-full rounded-lg border border-white/10 bg-transparent px-4 py-3 text-white outline-none transition focus:border-cyan-400/60 placeholder:text-white/25"
+      className="w-full rounded-lg border border-white/10 bg-transparent px-4 py-3 text-white outline-none transition focus:border-white/60 placeholder:text-white/25"
     />
     <span className="absolute -top-2.5 left-3 bg-[#0d0d0d] px-1 text-[11px] text-white/45">
       {label}
@@ -108,7 +108,7 @@ const Signup = () => {
       <div className="relative z-10 p-6">
         <Link to="/" className="inline-flex items-center gap-0.5">
           <span className="text-lg font-bold tracking-[0.24em] text-white">COSMO</span>
-          <span className="text-lg font-bold tracking-[0.24em] text-cyan-300">VOID</span>
+          <span className="text-lg font-bold tracking-[0.24em] text-white">VOID</span>
         </Link>
       </div>
 
@@ -126,8 +126,8 @@ const Signup = () => {
                   {i > 0 && <div className="h-px w-6 bg-white/15" />}
                   <div className="flex items-center gap-1.5">
                     <span className={`flex size-5 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${
-                      done   ? "bg-cyan-400 text-zinc-950" :
-                      active ? "border border-cyan-400 text-cyan-300" :
+                      done   ? "bg-white text-zinc-950" :
+                      active ? "border border-white text-white" :
                                "border border-white/15 text-white/30"
                     }`}>
                       {done ? "✓" : i + 1}
@@ -189,7 +189,7 @@ const Signup = () => {
                   placeholder="______"
                   autoFocus
                   required
-                  className="w-full rounded-lg border border-white/10 bg-transparent px-4 py-4 text-center text-3xl font-bold tracking-[0.5em] text-cyan-300 outline-none transition focus:border-cyan-400/60 placeholder:text-white/15 placeholder:tracking-[0.5em]"
+                  className="w-full rounded-lg border border-white/10 bg-transparent px-4 py-4 text-center text-3xl font-bold tracking-[0.5em] text-white outline-none transition focus:border-white/60 placeholder:text-white/15 placeholder:tracking-[0.5em]"
                 />
                 <span className="absolute -top-2.5 left-3 bg-[#0d0d0d] px-1 text-[11px] text-white/45">
                   6-digit code
@@ -199,7 +199,7 @@ const Signup = () => {
               <button
                 type="submit"
                 disabled={busy || otp.length < 6}
-                className="w-full rounded-lg bg-cyan-400 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg bg-white py-3 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy ? "Verifying…" : "Verify & create account"}
               </button>
@@ -227,7 +227,7 @@ const Signup = () => {
 
           <p className="mt-6 text-center text-sm text-white/40">
             Already have an account?{" "}
-            <Link to="/login" className="text-cyan-400 hover:underline">Login</Link>
+            <Link to="/login" className="text-white hover:underline">Login</Link>
           </p>
         </div>
       </div>

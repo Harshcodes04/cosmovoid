@@ -49,7 +49,7 @@ const ArticleLink = ({ article, children, className = "" }) =>
 
 const SourceAction = ({ article }) =>
   canOpenSource(article) ? (
-    <span className="mt-5 text-sm font-medium text-cyan-300 transition-colors group-hover:text-white">
+    <span className="mt-5 text-sm font-medium text-zinc-300 transition-colors group-hover:text-white">
       Read source
     </span>
   ) : (
@@ -196,7 +196,7 @@ const News = () => {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search missions, agencies, rockets..."
-              className="mt-3 w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-cyan-300/50"
+              className="mt-3 w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-white/50"
             />
             <div className="mt-4 flex items-center justify-between gap-3 text-xs text-zinc-500">
               <span>{filteredArticles.length} stories showing</span>
@@ -219,7 +219,7 @@ const News = () => {
               onClick={() => setActiveSource(source)}
               className={`shrink-0 rounded-full border px-4 py-2 text-sm transition-colors ${
                 activeSource === source
-                  ? "border-cyan-300/40 bg-cyan-300/14 text-cyan-100"
+                  ? "border-white/40 bg-white/14 text-white"
                   : "border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white"
               }`}
             >

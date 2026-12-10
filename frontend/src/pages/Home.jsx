@@ -33,8 +33,6 @@ const CSS = `
 .ha1{animation-delay:.04s}.ha2{animation-delay:.16s}.ha3{animation-delay:.28s}.ha4{animation-delay:.44s}.ha5{animation-delay:.60s}.ha6{animation-delay:.76s}
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .mqr{animation:mq 32s linear infinite;white-space:nowrap;display:flex;gap:2.5rem}
-@keyframes gp{0%,100%{opacity:.4;transform:scale(.9)}50%{opacity:1;transform:scale(1.2)}}
-.gp{animation:gp 2.4s ease-in-out infinite}
 @keyframes fl{0%,100%{transform:translate(0,0)}40%{transform:translate(18px,-20px)}70%{transform:translate(-14px,12px)}}
 .fl1{animation:fl 15s ease-in-out infinite alternate}.fl2{animation:fl 25s ease-in-out infinite reverse;animation-delay:-10s}
 @keyframes si{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:.8;transform:translateY(7px)}}
@@ -121,9 +119,9 @@ const EXPLORE_SECTIONS = [
     Icon: FaRocket,
     label: "Launches",
     to: "/launches",
-    color: "from-cyan-500/15 to-blue-600/5",
-    border: "border-cyan-400/15",
-    text: "text-cyan-300",
+    color: "from-white/10 to-white/5",
+    border: "border-white/15",
+    text: "text-white",
   },
   {
     Icon: GiMoonOrbit,
@@ -213,8 +211,7 @@ function DashMockup({ globalUpcoming, news, asteroids, loading }) {
         <span className="ml-3 text-[10px] uppercase tracking-[0.3em] text-zinc-600">
           Mission Control
         </span>
-        <span className="ml-auto flex items-center gap-1.5 text-[9px] text-cyan-400 uppercase tracking-widest">
-          <span className="gp h-1.5 w-1.5 rounded-full bg-cyan-400" />
+        <span className="ml-auto text-[9px] text-white uppercase tracking-widest">
           Live
         </span>
       </div>
@@ -243,7 +240,7 @@ function DashMockup({ globalUpcoming, news, asteroids, loading }) {
                 <p className="text-xs font-semibold text-white leading-snug flex-1 min-w-0 truncate">
                   {l.name}
                 </p>
-                <span className="shrink-0 font-mono text-[10px] text-cyan-300">
+                <span className="shrink-0 font-mono text-[10px] text-zinc-300">
                   {fmtDate(l.net)}
                 </span>
               </div>
@@ -455,7 +452,7 @@ export default function Home() {
             className="pointer-events-none absolute inset-0 overflow-hidden"
             aria-hidden
           >
-            <div className="fl1 absolute -left-40 top-1/4 h-[450px] w-[450px] rounded-full bg-cyan-500/6 blur-[110px]" />
+            <div className="fl1 absolute -left-40 top-1/4 h-[450px] w-[450px] rounded-full bg-white/5 blur-[110px]" />
             <div className="fl2 absolute -right-48 top-1/3 h-[500px] w-[500px] rounded-full bg-zinc-500/8 blur-[130px]" />
           </div>
 
@@ -463,8 +460,7 @@ export default function Home() {
             {/* text col */}
             <div className="min-w-0 self-start -mt-4 lg:-mt-8">
               <div className="ha ha1">
-                <span className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[10px] uppercase tracking-[0.32em] text-zinc-400 backdrop-blur-sm">
-                  <span className="gp h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,0.9)]" />
+                <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[10px] uppercase tracking-[0.32em] text-zinc-400 backdrop-blur-sm">
                   Personal space observatory
                 </span>
               </div>
@@ -541,12 +537,11 @@ export default function Home() {
             aria-hidden
           >
             <div className="fl1 absolute -right-48 top-1/4 h-[600px] w-[600px] rounded-full bg-zinc-600/10 blur-[150px]" />
-            <div className="fl2 absolute -left-40 bottom-1/4 h-[500px] w-[500px] rounded-full bg-cyan-500/5 blur-[120px]" />
+            <div className="fl2 absolute -left-40 bottom-1/4 h-[500px] w-[500px] rounded-full bg-white/4 blur-[120px]" />
           </div>
           <div className="relative mx-auto max-w-7xl w-full text-center">
             <div className="rv">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[10px] uppercase tracking-[0.32em] text-cyan-400 backdrop-blur-sm mb-6">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+              <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[10px] uppercase tracking-[0.32em] text-white backdrop-blur-sm mb-6">
                 Signal Acquired
               </span>
               <h2
@@ -569,7 +564,7 @@ export default function Home() {
             "bg-yellow-500/10",
             "bg-orange-500/10",
           ];
-          const orbColor = colors[i] || "bg-cyan-500/10";
+          const orbColor = colors[i] || "bg-white/10";
           return (
           <section key={f.n} className="relative flex flex-col justify-center min-h-[100svh] px-6 py-28 md:px-10 lg:px-16 xl:px-20 overflow-hidden snap-start">
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none z-0" />
@@ -609,9 +604,8 @@ export default function Home() {
                     <div className={`min-w-0 ${f.flip ? "lg:order-1" : ""}`}>
                       {i === 0 && (
                         <div className="hov-lift rounded-2xl border border-white/8 bg-zinc-950 p-6 shadow-[0_20px_50px_rgba(0,0,0,.5)]">
-                          <div className="flex items-center gap-2 mb-5">
-                            <span className="gp h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
-                            <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-cyan-400">
+                          <div className="mb-5">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-white">
                               Upcoming Launches
                             </span>
                           </div>
@@ -643,7 +637,7 @@ export default function Home() {
                                     <span className="text-sm font-medium text-white truncate flex-1 min-w-0">
                                       {l.name}
                                     </span>
-                                    <span className="font-mono text-xs text-cyan-300 shrink-0">
+                                    <span className="font-mono text-xs text-zinc-300 shrink-0">
                                       {label}
                                     </span>
                                   </div>
@@ -837,8 +831,7 @@ export default function Home() {
                       )}
                       {i === 3 && (
                         <div className="hov-lift rounded-2xl border border-white/8 bg-zinc-950 p-6 shadow-[0_20px_50px_rgba(0,0,0,.5)]">
-                          <div className="flex items-center gap-2 mb-5">
-                            <span className="gp h-2 w-2 rounded-full bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.8)]" />
+                          <div className="mb-5">
                             <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-yellow-400">
                               Latest Headline
                             </span>
@@ -866,8 +859,7 @@ export default function Home() {
                       )}
                       {i === 4 && (
                         <div className="hov-lift rounded-2xl border border-white/8 bg-zinc-950 p-6 shadow-[0_20px_50px_rgba(0,0,0,.5)]">
-                          <div className="flex items-center gap-2 mb-5">
-                            <span className="gp h-2 w-2 rounded-full bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.8)]" />
+                          <div className="mb-5">
                             <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-orange-400">
                               Near-Earth Objects
                             </span>
@@ -883,7 +875,7 @@ export default function Home() {
                               return (
                                 <div key={a.id} className="mb-2.5 flex items-center justify-between rounded-xl border border-white/6 bg-white/3 px-4 py-3">
                                   <div className="flex items-center gap-3">
-                                    <span className={`h-2 w-2 rounded-full ${hazard ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" : "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"}`} />
+                                    <span className={`h-2 w-2 rounded-full ${hazard ? "bg-red-500" : "bg-emerald-500"}`} />
                                     <span className="text-sm font-medium text-white truncate max-w-[120px] sm:max-w-[200px]">
                                       {a.name.replace(/[\(\)]/g, '')}
                                     </span>
@@ -1018,14 +1010,13 @@ export default function Home() {
             className="pointer-events-none absolute inset-0 overflow-hidden"
             aria-hidden
           >
-            <div className="fl1 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-cyan-500/10 blur-[150px]" />
+            <div className="fl1 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-white/8 blur-[150px]" />
           </div>
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
           <div className="relative mx-auto max-w-3xl w-full text-center">
             <div className="rv flex justify-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-5 py-2.5 text-[10px] uppercase tracking-[0.3em] text-cyan-400 backdrop-blur-sm shadow-[0_0_20px_rgba(34,211,238,0.1)] mb-8">
-                <span className="gp h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,0.9)]" />
+              <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-[10px] uppercase tracking-[0.3em] text-white backdrop-blur-sm shadow-[0_0_20px_rgba(255,255,255,0.08)] mb-8">
                 Ready for launch?
               </span>
             </div>
@@ -1061,7 +1052,7 @@ export default function Home() {
                 Have an account?{" "}
                 <Link
                   to="/login"
-                  className="text-cyan-400 transition-colors hover:text-white"
+                  className="text-zinc-200 transition-colors hover:text-white"
                 >
                   Sign in →
                 </Link>

@@ -104,7 +104,7 @@ const JournalCreate = () => {
                   onChange={handleChange}
                   required
                   placeholder="Tonight's launch notes"
-                  className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-cyan-300/40"
+                  className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-white/40"
                 />
               </label>
 
@@ -114,7 +114,7 @@ const JournalCreate = () => {
                   name="mood"
                   value={form.mood}
                   onChange={handleChange}
-                  className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-cyan-300/40"
+                  className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-white/40"
                 >
                   {moodOptions.map((mood) => (
                     <option key={mood} value={mood} className="bg-zinc-900 text-white">
@@ -134,7 +134,7 @@ const JournalCreate = () => {
                 required
                 rows={10}
                 placeholder="What did you discover today?"
-                className="w-full rounded-[1.6rem] border border-white/12 bg-black/20 px-4 py-4 text-sm leading-7 text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-cyan-300/40"
+                className="w-full rounded-[1.6rem] border border-white/12 bg-black/20 px-4 py-4 text-sm leading-7 text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-white/40"
               />
             </label>
 
@@ -149,7 +149,7 @@ const JournalCreate = () => {
                   value={form.tags}
                   onChange={handleChange}
                   placeholder="launches, apod, mars"
-                  className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-cyan-300/40"
+                  className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-white/40"
                 />
               </label>
 
@@ -163,7 +163,7 @@ const JournalCreate = () => {
                   value={form.observationLocation}
                   onChange={handleChange}
                   placeholder="Anywhere on Earth"
-                  className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-cyan-300/40"
+                  className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-white/40"
                 />
               </label>
             </div>

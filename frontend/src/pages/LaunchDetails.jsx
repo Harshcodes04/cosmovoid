@@ -6,42 +6,34 @@ const STATUS_MAP = {
   1: {
     label: "Go for Launch",
     pill: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-    dot: "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]",
   },
   2: {
     label: "TBD",
     pill: "border-zinc-600/40 bg-zinc-600/20 text-zinc-400",
-    dot: "bg-zinc-500",
   },
   3: {
     label: "TBC",
     pill: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-    dot: "bg-amber-400",
   },
   4: {
     label: "Launch Successful",
     pill: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-    dot: "bg-emerald-400",
   },
   5: {
     label: "Launch Failure",
     pill: "border-red-400/25 bg-red-400/10 text-red-300",
-    dot: "bg-red-400",
   },
   6: {
     label: "In Flight",
-    pill: "border-cyan-400/25 bg-cyan-400/10 text-cyan-300",
-    dot: "bg-cyan-400 animate-pulse",
+    pill: "border-white/25 bg-white/10 text-white",
   },
   7: {
     label: "Partial Failure",
     pill: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-    dot: "bg-amber-400",
   },
   8: {
     label: "Hold",
     pill: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-    dot: "bg-amber-400",
   },
 };
 const getStatus = (id) => STATUS_MAP[id] || STATUS_MAP[2];
@@ -206,8 +198,7 @@ export default function LaunchDetails() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
               {/* live badge */}
               {launch.webcast_live && (
-                <div className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-black/60 px-3 py-1.5 text-[10px] font-medium uppercase tracking-widest text-cyan-300 backdrop-blur-sm">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400" />
+                <div className="absolute right-4 top-4 flex items-center rounded-full border border-white/25 bg-black/60 px-3 py-1.5 text-[10px] font-medium uppercase tracking-widest text-white backdrop-blur-sm">
                   Live Webcast
                 </div>
               )}
@@ -229,9 +220,6 @@ export default function LaunchDetails() {
                     <span
                       className={`rounded-full border px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] ${st.pill}`}
                     >
-                      <span
-                        className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${st.dot}`}
-                      />
                       {st.label}
                     </span>
                   )}
@@ -340,7 +328,7 @@ export default function LaunchDetails() {
                         href={`https://maps.google.com/?q=${launch.pad.latitude},${launch.pad.longitude}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 font-mono text-sm text-cyan-400 hover:text-cyan-300 transition-colors"
+                        className="mt-1 font-mono text-sm text-white hover:text-zinc-300 transition-colors"
                       >
                         {parseFloat(launch.pad.latitude).toFixed(4)}°,{" "}
                         {parseFloat(launch.pad.longitude).toFixed(4)}°
@@ -361,7 +349,7 @@ export default function LaunchDetails() {
                       href={v.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-zinc-300 transition-colors hover:border-cyan-400/30 hover:text-cyan-300"
+                      className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
                     >
                       {v.title || `Stream ${i + 1}`}
                     </a>

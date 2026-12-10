@@ -172,10 +172,9 @@ const Navbar = () => {
             <span className="text-lg font-bold tracking-[0.24em] text-white transition-opacity group-hover:opacity-80">
               COSMO
             </span>
-            <span className="text-lg font-bold tracking-[0.24em] text-cyan-300 transition-opacity group-hover:opacity-80">
+            <span className="text-lg font-bold tracking-[0.24em] text-white transition-opacity group-hover:opacity-80">
               VOID
             </span>
-            <span className="ml-2 h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,0.9)] animate-pulse" />
           </Link>
 
           {/* Desktop Links */}
@@ -199,7 +198,7 @@ const Navbar = () => {
                   to="/profile"
                   className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 pl-2 pr-4 py-1.5 transition-colors hover:border-white/20 hover:bg-white/10"
                 >
-                  <div className="flex size-6 items-center justify-center rounded-full bg-linear-to-tr from-cyan-500 to-blue-500 text-[10px] font-bold text-white">
+                  <div className="flex size-6 items-center justify-center rounded-full bg-white/15 border border-white/15 text-[10px] font-bold text-white">
                     {user.username.charAt(0).toUpperCase()}
                   </div>
                   <span className="text-sm text-zinc-100">{user.username}</span>

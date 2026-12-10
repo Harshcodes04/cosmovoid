@@ -29,7 +29,7 @@ const statusColors = {
   Active: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
   Retired: "border-zinc-500/30 bg-zinc-500/10 text-zinc-400",
   Deceased: "border-zinc-700/50 bg-zinc-800/50 text-zinc-500",
-  "In Training": "border-cyan-400/30 bg-cyan-400/10 text-cyan-300",
+  "In Training": "border-white/30 bg-white/10 text-white",
 };
 
 const Skeleton = () => (
@@ -235,8 +235,7 @@ export default function CrewDetails() {
                 </div>
                 {/* in space badge */}
                 {astronaut.in_space && (
-                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-black/80 px-3 py-1 text-[9px] font-medium uppercase tracking-widest text-cyan-300 backdrop-blur-sm whitespace-nowrap">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400" />
+                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-center rounded-full border border-white/25 bg-black/80 px-3 py-1 text-[9px] font-medium uppercase tracking-widest text-white backdrop-blur-sm whitespace-nowrap">
                     Currently in Space
                   </div>
                 )}

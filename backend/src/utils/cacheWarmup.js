@@ -63,10 +63,13 @@ const warmAll = async () => {
   // Astronomy API — extremely limited free tier.
   // warmupIfStale checks MongoDB first and skips the API call if data is still fresh.
   // This means at most 1 real API call per day regardless of how many times warmup runs.
-  const today = new Date().toISOString().slice(0, 10);
+  const fromDate = new Date().toISOString().slice(0, 10);
+  const toDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
   await warmupIfStale(
     "Astronomy Events",
-    `astronomy-events:${today}`,
+    `astronomy-events:${fromDate}:${toDate}`,
     () => astronomyService.getAstronomyEvents(),
   );
   await delay(500);

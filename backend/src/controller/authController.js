@@ -42,13 +42,16 @@ exports.postSignup = [
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { username, email, password } = req.body;
+    const rawEmail = req.body.email.trim();
+    const email = rawEmail.toLowerCase();
+    const username = req.body.username.trim();
+    const { password } = req.body;
     const existingUser = await User.findOne({
-      $or: [{ username }, { email }],
+      $or: [{ username }, { email }, { email: rawEmail }],
     });
 
     if (existingUser) {
-      if (existingUser.email === email) {
+      if (existingUser.email.toLowerCase() === email) {
         return res.status(409).json({ message: "Email already registered" });
       }
       if (existingUser.username === username) {
@@ -98,7 +101,11 @@ exports.postLogin = asyncHandler(async (req, res, next) => {
   }
 
   const user = await User.findOne({
-    $or: [{ email: loginIdentifier }, { username: loginIdentifier }],
+    $or: [
+      { email: loginIdentifier },
+      { email: loginIdentifier.toLowerCase() },
+      { username: loginIdentifier },
+    ],
   });
 
   if (!user) {
@@ -151,13 +158,17 @@ exports.getMe = async (req, res, next) => {
 
 // Send a 6-digit OTP to the given email (pre-signup step)
 exports.sendOTP = asyncHandler(async (req, res) => {
-  const { email, username } = req.body;
+  const rawEmail = req.body.email;
+  const username = req.body.username?.trim();
+  const email = rawEmail?.trim().toLowerCase();
   if (!email) return res.status(400).json({ message: "Email is required" });
 
-  const query = username ? { $or: [{ email }, { username }] } : { email };
+  const query = username
+    ? { $or: [{ email }, { email: rawEmail.trim() }, { username }] }
+    : { $or: [{ email }, { email: rawEmail.trim() }] };
   const existingUser = await User.findOne(query);
   if (existingUser) {
-    if (existingUser.email === email) {
+    if (existingUser.email.toLowerCase() === email) {
       return res.status(409).json({ message: "Email already registered" });
     }
     if (username && existingUser.username === username) {
@@ -165,16 +176,25 @@ exports.sendOTP = asyncHandler(async (req, res) => {
     }
   }
 
-  const otp = crypto.randomInt(100000, 999999).toString();
+  const otp = crypto.randomInt(100000, 1000000).toString();
   await saveOTP(email, otp);
-  await sendOTPEmail(email, otp);
+  try {
+    await sendOTPEmail(email, otp);
+  } catch (err) {
+    await verifyOTP(email, otp).catch(() => {});
+    return res.status(502).json({
+      message: "Unable to send verification email right now. Check mail service configuration.",
+      error: err.message,
+    });
+  }
 
   res.json({ message: "OTP sent" });
 });
 
 // Verify OTP — does NOT create the user, just confirms the code is valid
 exports.verifyOTPHandler = asyncHandler(async (req, res) => {
-  const { email, otp } = req.body;
+  const email = req.body.email?.trim().toLowerCase();
+  const otp = req.body.otp?.toString().trim();
   if (!email || !otp) return res.status(400).json({ message: "Email and OTP are required" });
 
   const result = await verifyOTP(email, otp);
@@ -185,23 +205,37 @@ exports.verifyOTPHandler = asyncHandler(async (req, res) => {
 
 // Send a password-reset OTP to the given email
 exports.forgotPassword = asyncHandler(async (req, res) => {
-  const { email } = req.body;
+  const rawEmail = req.body.email?.trim();
+  const email = rawEmail?.toLowerCase();
   if (!email) return res.status(400).json({ message: "Email is required" });
 
-  const user = await User.findOne({ email });
+  const user = await User.findOne({
+    $or: [{ email }, { email: rawEmail }],
+  });
   // Always return 200 so we don't leak whether an email is registered
   if (!user) return res.json({ message: "If that email exists, a reset code has been sent" });
 
-  const otp = crypto.randomInt(100000, 999999).toString();
+  const otp = crypto.randomInt(100000, 1000000).toString();
   await saveOTP(`reset:${email}`, otp);          // separate namespace from signup OTPs
-  await sendPasswordResetEmail(email, otp);
+  try {
+    await sendPasswordResetEmail(user.email, otp);
+  } catch (err) {
+    await verifyOTP(`reset:${email}`, otp).catch(() => {});
+    return res.status(502).json({
+      message: "Unable to send password reset email right now. Check mail service configuration.",
+      error: err.message,
+    });
+  }
 
   res.json({ message: "If that email exists, a reset code has been sent" });
 });
 
 // Verify reset OTP + update password
 exports.resetPassword = asyncHandler(async (req, res) => {
-  const { email, otp, newPassword } = req.body;
+  const rawEmail = req.body.email?.trim();
+  const email = rawEmail?.toLowerCase();
+  const otp = req.body.otp?.toString().trim();
+  const { newPassword } = req.body;
   if (!email || !otp || !newPassword)
     return res.status(400).json({ message: "Email, OTP and new password are required" });
   if (newPassword.length < 6)
@@ -211,7 +245,10 @@ exports.resetPassword = asyncHandler(async (req, res) => {
   if (!result.valid) return res.status(400).json({ message: result.reason });
 
   const hashed = await bcrypt.hash(newPassword, 12);
-  await User.findOneAndUpdate({ email }, { password: hashed });
+  await User.findOneAndUpdate(
+    { $or: [{ email }, { email: rawEmail }] },
+    { password: hashed }
+  );
 
   res.json({ message: "Password updated successfully" });
 });

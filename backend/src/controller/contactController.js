@@ -17,7 +17,7 @@ exports.sendContact = asyncHandler(async (req, res) => {
         <p style="margin:0 0 24px;color:#71717a;font-size:13px">via cosmovoid.space/contact</p>
         <table style="width:100%;border-collapse:collapse;font-size:14px">
           <tr><td style="padding:8px 0;color:#71717a;width:80px">Name</td><td style="padding:8px 0;color:#fff">${name}</td></tr>
-          <tr><td style="padding:8px 0;color:#71717a">Email</td><td style="padding:8px 0;color:#67e8f9">${email}</td></tr>
+          <tr><td style="padding:8px 0;color:#71717a">Email</td><td style="padding:8px 0;color:#ffffff">${email}</td></tr>
           <tr><td style="padding:8px 0;color:#71717a">Subject</td><td style="padding:8px 0;color:#fff">${subject}</td></tr>
         </table>
         <div style="margin-top:20px;padding:16px;background:#18181b;border-radius:10px;font-size:14px;line-height:1.7;color:#d4d4d8;white-space:pre-wrap">${message}</div>

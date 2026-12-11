@@ -48,7 +48,7 @@ app.get("/", (req, res) => {
 app.use((err, req, res, next) => {
   const status = err.status || 500;
   const message = err.message || "Internal Server Error";
-  res.status(status).json({ error: message });
+  res.status(status).json({ message, error: message });
 });
 
 // controller throws error --> asyncHandler catches it --> calls next(err) -->→ global error handler in app.js sends the response

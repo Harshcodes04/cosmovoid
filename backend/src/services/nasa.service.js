@@ -1,8 +1,101 @@
 const axios = require("axios");
+const mongoose = require("mongoose");
+const ApiCache = require("../models/apiCache");
 const { getOrRefresh } = require("../utils/staleCache");
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
+
+const unwrapCdata = (val = "") =>
+  val.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1").trim();
+
+const decodeEntities = (str = "") =>
+  str
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, " ");
+
+const extractTag = (xml, tag) => {
+  const m = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i"));
+  return m ? unwrapCdata(m[1]) : "";
+};
+
+const fetchApodFromRss = async () => {
+  const { data: xml } = await axios.get("https://science.nasa.gov/feed/apod-basic/", {
+    timeout: 8000,
+    responseType: "text",
+  });
+
+  const itemMatch = xml.match(/<item>([\s\S]*?)<\/item>/i);
+  if (!itemMatch) throw new Error("APOD RSS feed contained no items");
+  const item = itemMatch[1];
+
+  const title = decodeEntities(extractTag(item, "title")) || "Astronomy Picture of the Day";
+  const pubDate = extractTag(item, "pubDate");
+  const date = pubDate && !isNaN(new Date(pubDate))
+    ? new Date(pubDate).toISOString().slice(0, 10)
+    : new Date().toISOString().slice(0, 10);
+
+  const hdurl = decodeEntities(extractTag(item, "apod:hdurl"));
+  const copyright = decodeEntities(
+    extractTag(item, "apod:copyright") || extractTag(item, "apod:credit"),
+  );
+  const rawExplanation = extractTag(item, "apod:explanation") || extractTag(item, "description");
+  const explanation = decodeEntities(rawExplanation.replace(/<[^>]+>/g, " "))
+    .replace(/^\s*Explanation:\s*/i, "")
+    .replace(/\s*Tomorrow's picture:[\s\S]*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const contentHtml = extractTag(item, "content:encoded");
+  const imgMatch = contentHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
+  const iframeMatch = contentHtml.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+  const videoMatch = contentHtml.match(/<video[^>]*>[\s\S]*?<source[^>]+src=["']([^"']+)["']/i);
+
+  const imgUrl = hdurl || (imgMatch ? decodeEntities(imgMatch[1]) : "");
+  const videoUrl = iframeMatch?.[1] || videoMatch?.[1] || "";
+
+  if (!imgUrl && videoUrl) {
+    return {
+      date,
+      title,
+      explanation,
+      url: decodeEntities(videoUrl),
+      media_type: "video",
+      ...(copyright ? { copyright } : {}),
+      service_version: "v1-rss-fallback",
+    };
+  }
+
+  if (!imgUrl) throw new Error("APOD RSS item had no media URL");
+
+  return {
+    date,
+    title,
+    explanation,
+    url: imgUrl,
+    hdurl: hdurl || imgUrl,
+    media_type: "image",
+    ...(copyright ? { copyright } : {}),
+    service_version: "v1-rss-fallback",
+  };
+};
+
+const readLatestCachedApod = async () => {
+  if (mongoose.connection.readyState !== 1) return null;
+  const doc = await ApiCache.findOne({
+    key: /^nasa-apod:/,
+    "data.url": { $exists: true },
+  })
+    .sort({ lastFetchedAt: -1 })
+    .lean();
+  return doc?.data || null;
+};
 
 exports.getApod = () => {
   const date = new Date().toISOString().slice(0, 10);
@@ -13,10 +106,23 @@ exports.getApod = () => {
     ttlMs: DAY,
     staleMs: 30 * DAY,
     fetcher: async () => {
-      const response = await axios.get("https://api.nasa.gov/planetary/apod", {
-        params: { api_key: process.env.NASA_API_KEY || "DEMO_KEY" },
-      });
-      return response.data;
+      try {
+        const response = await axios.get("https://api.nasa.gov/planetary/apod", {
+          params: { api_key: process.env.NASA_API_KEY || "DEMO_KEY" },
+          timeout: 6000,
+        });
+        return response.data;
+      } catch (apiErr) {
+        try {
+          return await fetchApodFromRss();
+        } catch (rssErr) {
+          const cached = await readLatestCachedApod().catch(() => null);
+          if (cached) return cached;
+          throw new Error(
+            `APOD unavailable (API: ${apiErr.response?.status || apiErr.message}; RSS: ${rssErr.message})`,
+          );
+        }
+      }
     },
   });
 };

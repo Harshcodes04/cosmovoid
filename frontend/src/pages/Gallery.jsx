@@ -11,6 +11,17 @@ const PHOTOS_PER_PAGE = 24;
 //Rotated in ordder of these
 const COSMOS_QUERIES = ["nebula", "galaxy", "hubble", "astronomy", "cosmos"];
 
+const stripHtml = (str) =>
+  str
+    ? String(str)
+        .replace(/<(?:br|\/p|\/div|\/li)[^>]*>/gi, " ")
+        .replace(/<[^>]+>/g, "")
+        .replace(/\s+/g, " ")
+        .replace(/\(\s+/g, "(")
+        .replace(/\s+\)/g, ")")
+        .trim()
+    : "";
+
 const fallbackImages = [
   {
     id: "fallback-carina",
@@ -362,7 +373,7 @@ const Gallery = () => {
     const video = isVideo ? resolveApodVideo(apod.url) : null;
     return {
       id: `apod-${apod.date || "today"}`,
-      title: apod.title || "Astronomy Picture of the Day",
+      title: stripHtml(apod.title) || "Astronomy Picture of the Day",
       date: apod.date,
       isVideo,
       video, // { type: 'mp4'|'embed'|'external', url }
@@ -371,9 +382,9 @@ const Gallery = () => {
         ? apod.url
         : apod.thumbnail_url || photos[0]?.thumb || fallbackImages[0].thumb,
       full: isImage ? apod.url : photos[0]?.full || fallbackImages[0].full,
-      description: apod.explanation || "No description available.",
+      description: stripHtml(apod.explanation) || "No description available.",
       source: "Astronomy Picture of the Day",
-      copyright: apod.copyright,
+      copyright: stripHtml(apod.copyright),
     };
   }, [apod, photos]);
 

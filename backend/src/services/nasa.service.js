@@ -25,6 +25,30 @@ const extractTag = (xml, tag) => {
   return m ? unwrapCdata(m[1]) : "";
 };
 
+const stripHtml = (str) =>
+  str
+    ? decodeEntities(
+        String(str)
+          .replace(/<(?:br|\/p|\/div|\/li)[^>]*>/gi, " ")
+          .replace(/<[^>]+>/g, ""),
+      )
+        .replace(/\s+/g, " ")
+        .replace(/\(\s+/g, "(")
+        .replace(/\s+\)/g, ")")
+        .trim()
+    : "";
+
+const sanitizeApod = (apod) => {
+  if (!apod || typeof apod !== "object") return apod;
+  const copyright = apod.copyright ? stripHtml(apod.copyright) : "";
+  return {
+    ...apod,
+    ...(apod.title ? { title: stripHtml(apod.title) } : {}),
+    ...(apod.explanation ? { explanation: stripHtml(apod.explanation) } : {}),
+    ...(copyright ? { copyright } : {}),
+  };
+};
+
 const fetchApodFromRss = async () => {
   const { data: xml } = await axios.get("https://science.nasa.gov/feed/apod-basic/", {
     timeout: 8000,
@@ -35,21 +59,20 @@ const fetchApodFromRss = async () => {
   if (!itemMatch) throw new Error("APOD RSS feed contained no items");
   const item = itemMatch[1];
 
-  const title = decodeEntities(extractTag(item, "title")) || "Astronomy Picture of the Day";
+  const title = stripHtml(extractTag(item, "title")) || "Astronomy Picture of the Day";
   const pubDate = extractTag(item, "pubDate");
   const date = pubDate && !isNaN(new Date(pubDate))
     ? new Date(pubDate).toISOString().slice(0, 10)
     : new Date().toISOString().slice(0, 10);
 
   const hdurl = decodeEntities(extractTag(item, "apod:hdurl"));
-  const copyright = decodeEntities(
+  const copyright = stripHtml(
     extractTag(item, "apod:copyright") || extractTag(item, "apod:credit"),
   );
   const rawExplanation = extractTag(item, "apod:explanation") || extractTag(item, "description");
-  const explanation = decodeEntities(rawExplanation.replace(/<[^>]+>/g, " "))
+  const explanation = stripHtml(rawExplanation)
     .replace(/^\s*Explanation:\s*/i, "")
     .replace(/\s*Tomorrow's picture:[\s\S]*$/i, "")
-    .replace(/\s+/g, " ")
     .trim();
 
   const contentHtml = extractTag(item, "content:encoded");
@@ -97,10 +120,10 @@ const readLatestCachedApod = async () => {
   return doc?.data || null;
 };
 
-exports.getApod = () => {
+exports.getApod = async () => {
   const date = new Date().toISOString().slice(0, 10);
 
-  return getOrRefresh({
+  const data = await getOrRefresh({
     key: `nasa-apod:${date}`,
     source: "nasa",
     ttlMs: DAY,
@@ -111,13 +134,13 @@ exports.getApod = () => {
           params: { api_key: process.env.NASA_API_KEY || "DEMO_KEY" },
           timeout: 6000,
         });
-        return response.data;
+        return sanitizeApod(response.data);
       } catch (apiErr) {
         try {
           return await fetchApodFromRss();
         } catch (rssErr) {
           const cached = await readLatestCachedApod().catch(() => null);
-          if (cached) return cached;
+          if (cached) return sanitizeApod(cached);
           throw new Error(
             `APOD unavailable (API: ${apiErr.response?.status || apiErr.message}; RSS: ${rssErr.message})`,
           );
@@ -125,6 +148,8 @@ exports.getApod = () => {
       }
     },
   });
+
+  return sanitizeApod(data);
 };
 
 exports.getAsteroids = () => {

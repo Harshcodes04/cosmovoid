@@ -674,11 +674,11 @@ export default function Home() {
                                   />
                                   <div className="p-3">
                                     <p className="text-xs font-medium text-white">
-                                      {liveData.apod.title}
+                                      {String(liveData.apod.title || "").replace(/<[^>]+>/g, "").trim()}
                                     </p>
                                     <p className="text-[10px] text-zinc-600">
                                       {liveData.apod.copyright
-                                        ? `© ${liveData.apod.copyright}`
+                                        ? `© ${String(liveData.apod.copyright).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").trim()}`
                                         : "NASA / Public Domain"}{" "}
                                       · Today
                                     </p>

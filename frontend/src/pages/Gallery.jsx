@@ -11,6 +11,15 @@ const PHOTOS_PER_PAGE = 24;
 //Rotated in ordder of these
 const COSMOS_QUERIES = ["nebula", "galaxy", "hubble", "astronomy", "cosmos"];
 
+const shuffleArray = (arr) => {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
 const stripHtml = (str) =>
   str
     ? String(str)
@@ -255,6 +264,8 @@ const Gallery = () => {
   const [apod, setApod] = useState(null);
   // allPhotos: accumulated pool fetched from NASA (100 per NASA page)
   const [allPhotos, setAllPhotos] = useState([]);
+  const [fallbackPool] = useState(() => shuffleArray(fallbackImages));
+  const queriesRef = useRef(COSMOS_QUERIES);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [photoLoading, setPhotoLoading] = useState(false);
@@ -264,22 +275,25 @@ const Gallery = () => {
   const [hasMore, setHasMore] = useState(true); // more pages/queries available?
   const [error, setError] = useState("");
 
-  // Derived: which 6 photos to show right now
+  // Derived: which photos to show right now
   const photos = allPhotos.length
     ? allPhotos.slice(
         currentSet * PHOTOS_PER_PAGE,
         (currentSet + 1) * PHOTOS_PER_PAGE,
       )
-    : fallbackImages;
+    : fallbackPool;
   const galleryPage = currentSet + 1;
 
-  /* Initial load — APOD + NASA page 1 in parallel */
+  /* Initial load — APOD + shuffled NASA page 1 in parallel */
   useEffect(() => {
     let active = true;
+    const shuffledQueries = shuffleArray(COSMOS_QUERIES);
+    queriesRef.current = shuffledQueries;
+
     const init = async () => {
       const [apodResult, mediaResult] = await Promise.allSettled([
         getApod(),
-        fetchMediaPage(COSMOS_QUERIES[0], 1),
+        fetchMediaPage(shuffledQueries[0], 1),
       ]);
       if (!active) return;
       setApod(
@@ -287,7 +301,10 @@ const Gallery = () => {
           ? apodResult.value.data
           : fallbackApod,
       );
-      const items = mediaResult.status === "fulfilled" ? mediaResult.value : [];
+      const items =
+        mediaResult.status === "fulfilled"
+          ? shuffleArray(mediaResult.value)
+          : [];
       setAllPhotos(items);
       setHasMore(true); // always true initially — 5 queries to rotate through
       if (
@@ -308,7 +325,7 @@ const Gallery = () => {
     };
   }, []);
 
-  /* Navigate sets — rotate through cosmos queries when pool is exhausted */
+  /* Navigate sets — rotate through shuffled cosmos queries when pool is exhausted */
   const goToSet = async (nextSet) => {
     if (nextSet < 0) return;
 
@@ -326,28 +343,33 @@ const Gallery = () => {
     setPhotoLoading(true);
     setError("");
     try {
+      const queries = queriesRef.current;
       // Try the next page of the current query
       let { qi, qp } = queryState;
       qp += 1;
-      let items = await fetchMediaPage(COSMOS_QUERIES[qi], qp);
+      let items = await fetchMediaPage(queries[qi], qp);
 
       // If current query exhausted, rotate to the next query page 1
       if (items.length === 0) {
         qi = qi + 1;
         qp = 1;
-        if (qi >= COSMOS_QUERIES.length) {
+        if (qi >= queries.length) {
           // All queries exhausted
           setHasMore(false);
           setPhotoLoading(false);
           return;
         }
-        items = await fetchMediaPage(COSMOS_QUERIES[qi], qp);
+        items = await fetchMediaPage(queries[qi], qp);
       }
 
       if (items.length === 0) {
         setHasMore(false);
       } else {
-        setAllPhotos((prev) => [...prev, ...items]);
+        const shuffledItems = shuffleArray(items);
+        setAllPhotos((prev) => {
+          const seen = new Set(prev.map((p) => p.id));
+          return [...prev, ...shuffledItems.filter((p) => !seen.has(p.id))];
+        });
         setQueryState({ qi, qp });
         setCurrentSet(nextSet);
         document

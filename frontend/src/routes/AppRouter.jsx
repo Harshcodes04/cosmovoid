@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import ProtectedRoute from "../components/ProtectedRoute";
-import ExploreLayout from "../layouts/ExploreLayout";
+
 
 import Home from "../pages/Home";
 import Explore from "../pages/Explore";
@@ -35,23 +35,21 @@ const AppRouter = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route element={<ExploreLayout />}>
-        <Route path="/explore" element={<Explore />} />
-        <Route path="/launches" element={<Launches />} />
-        <Route path="/launches/:id" element={<LaunchDetails />} />
-        <Route path="/rockets" element={<Rockets />} />
-        <Route path="/rockets/:id" element={<RocketDetails />} />
-        <Route path="/crew" element={<Crew />} />
-        <Route path="/crew/:id" element={<CrewDetails />} />
-        <Route path="/asteroids" element={<Asteroids />} />
-        <Route path="/news" element={<News />} />
-        <Route path="/events" element={<Events />} />
+      <Route path="/explore" element={<Explore />} />
+      <Route path="/launches" element={<Launches />} />
+      <Route path="/launches/:id" element={<LaunchDetails />} />
+      <Route path="/rockets" element={<Rockets />} />
+      <Route path="/rockets/:id" element={<RocketDetails />} />
+      <Route path="/crew" element={<Crew />} />
+      <Route path="/crew/:id" element={<CrewDetails />} />
+      <Route path="/asteroids" element={<Asteroids />} />
+      <Route path="/news" element={<News />} />
+      <Route path="/events" element={<Events />} />
 
-        <Route path="/gallery" element={<Gallery />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/terms" element={<Terms />} />
-      </Route>
+      <Route path="/gallery" element={<Gallery />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/terms" element={<Terms />} />
       <Route
         path="/dashboard"
         element={

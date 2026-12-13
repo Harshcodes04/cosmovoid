@@ -10,7 +10,7 @@ const contactCards = [
     title: "space.cosmovoid@gmail.com",
     copy: "For feature ideas, feedback, and data-source notes.",
     href: "mailto:space.cosmovoid@gmail.com",
-    linkText: "Send email ->",
+    linkText: "Send email ↗",
   },
   {
     Icon: FaGithub,
@@ -18,7 +18,7 @@ const contactCards = [
     title: "Project repository",
     copy: "Track improvements, fixes, and frontend experiments.",
     href: "https://github.com/Harshcodes04/cosmovoid",
-    linkText: "Open repository ->",
+    linkText: "Open repository ↗",
   },
   {
     Icon: FaHeadset,
@@ -69,9 +69,7 @@ const Contact = () => {
     <main className="min-h-screen px-6 pt-6 pb-16 md:px-10 lg:px-14 xl:px-20 max-w-7xl mx-auto selection:bg-zinc-800 selection:text-white">
       {/* Narrative Hero */}
       <section className="max-w-2xl mb-8">
-        <h1 className="text-3xl sm:text-4xl text-white font-medium tracking-tight mb-4">
-          Get in touch.
-        </h1>
+        <h1 className="page-title">Get in <em>touch</em></h1>
         <div className="text-zinc-300 space-y-5 text-sm sm:text-base leading-relaxed">
           <p>
             Whether it's a bug in the telemetry feed, a missing feature, or just
@@ -120,7 +118,7 @@ const Contact = () => {
         {/* Right side: Form */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-[2rem] border border-zinc-700 bg-[linear-gradient(135deg,rgba(12,18,40,0.96)_0%,rgba(10,12,24,0.98)_100%)] p-6 sm:p-8 space-y-8"
+          className="rounded-3xl border border-white/10 bg-zinc-950/90 p-6 sm:p-8 space-y-8"
         >
           <div className="space-y-6">
             <div className="grid sm:grid-cols-2 gap-6">
@@ -182,10 +180,10 @@ const Contact = () => {
               className="text-sm font-medium text-zinc-200 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <FaPaperPlane className="size-3" aria-hidden="true" />
-              {sending ? "Sending..." : "Send Signal"}
+              {sending ? "Sending..." : "Send message"}
             </button>
             {sent && (
-              <p className="text-sm text-zinc-400">Signal sent successfully.</p>
+              <p className="text-sm text-zinc-400">Message sent.</p>
             )}
             {error && <p className="text-sm text-red-500/80">{error}</p>}
           </div>

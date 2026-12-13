@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Navbar from "../components/NavBar";
 import { createJournalEntry } from "../api/space";
 
 const moodOptions = ["excited", "curious", "reflective", "sad", "happy"];
@@ -58,14 +57,7 @@ const JournalCreate = () => {
 
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
-
       <main className="relative overflow-hidden px-6 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
-        <div className="pointer-events-none absolute inset-0">
-
-        </div>
 
         <section className="relative mx-auto max-w-4xl space-y-8">
           <div className="flex flex-col gap-5 border-b border-white/10 pb-10 sm:flex-row sm:items-end sm:justify-between">
@@ -73,13 +65,8 @@ const JournalCreate = () => {
               <p className="text-xs uppercase tracking-[0.26em] text-zinc-400">
                 New journal entry
               </p>
-              <h1 className="text-4xl font-light tracking-[-0.06em] text-white sm:text-5xl">
-                Write what pulled you in
-              </h1>
-              <p className="max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">
-                Save the launches, images, questions, and late-night thoughts
-                you want to revisit later.
-              </p>
+              <h1 className="page-title">New <em>observation</em></h1>
+              <p className="max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">Write down what you saw and what you want to explore next.</p>
             </div>
 
             <Link

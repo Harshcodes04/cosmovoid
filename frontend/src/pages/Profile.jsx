@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import api from "../api/axios";
-import Navbar from "../components/NavBar";
 
 export default function Profile() {
   const { user, setUser, logout } = useAuth();
@@ -66,13 +65,10 @@ export default function Profile() {
 
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
       <main className="relative min-h-screen overflow-x-hidden px-6 pb-24 pt-16 md:px-12 lg:px-20 xl:px-32">
         <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.02] p-8 md:p-12 space-y-10 shadow-[0_0_50px_rgba(255,255,255,0.03)]">
           {/* Header */}
-          <h1 className="text-3xl font-light text-white pb-2">Your Profile</h1>
+          <h1 className="page-title">Your <em>profile</em></h1>
 
           {/* Details List */}
           <div className="space-y-6">

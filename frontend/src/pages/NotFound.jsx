@@ -6,7 +6,7 @@ function StarCanvas() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = canvas.getContext("2d");
 
     const resize = () => {
@@ -344,7 +344,7 @@ const NotFound = () => {
           letter-spacing: -0.06em;
           color: #fff;
           margin: 0;
-          font-family: "Trebuchet MS", sans-serif;
+          font-family: var(--font-sans);
         }
         .nf-card {
           animation: fadeSlideUp 0.9s cubic-bezier(0.22,1,0.36,1) both;
@@ -370,7 +370,7 @@ const NotFound = () => {
           justifyContent: "center",
           overflow: "hidden",
           background:
-            "radial-gradient(circle at top, #2a1256 0%, #12071f 40%, #04030a 100%)",
+            "radial-gradient(circle at top, #201936 0%, #0d0d1c 40%, #06060b 100%)",
         }}
       >
         {/* Live starfield */}

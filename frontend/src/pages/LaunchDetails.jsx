@@ -129,13 +129,6 @@ export default function LaunchDetails() {
 
   return (
     <main className="relative min-h-screen overflow-hidden">
-      {/* ambient glows */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden
-      >
-
-      </div>
 
       <div className="relative mx-auto max-w-5xl px-6 py-12 md:px-10 lg:px-16">
         {/* back button */}

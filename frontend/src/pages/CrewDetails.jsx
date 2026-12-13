@@ -76,7 +76,7 @@ const formatDuration = (isoStr, showDaysOnly = false) => {
   );
   if (!match) return isoStr;
 
-  const [_, y, mo, d, h, m, s] = match;
+  const [_, y, mo, d, h, m] = match;
 
   let totalDays = parseInt(d || 0, 10);
   if (y) totalDays += parseInt(y, 10) * 365;
@@ -117,8 +117,8 @@ export default function CrewDetails() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const fallbackAstronaut = normalizeAstronaut(location.state?.astronaut);
-  const [astronaut, setAstronaut] = useState(fallbackAstronaut);
+  const fallbackAstronaut = location.state?.astronaut;
+  const [astronaut, setAstronaut] = useState(() => normalizeAstronaut(fallbackAstronaut));
   const [loading, setLoading] = useState(!fallbackAstronaut);
   const [error, setError] = useState(null);
   const [imgFailed, setImgFailed] = useState(false);
@@ -136,7 +136,7 @@ export default function CrewDetails() {
       } catch (err) {
         if (!live) return;
         if (fallbackAstronaut) {
-          setAstronaut(fallbackAstronaut);
+          setAstronaut(normalizeAstronaut(fallbackAstronaut));
           setError(null);
         } else {
           setError(
@@ -152,7 +152,7 @@ export default function CrewDetails() {
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id, fallbackAstronaut]);
 
   const statusName = astronaut?.status?.name || "Unknown";
   const statusClass =
@@ -161,13 +161,6 @@ export default function CrewDetails() {
 
   return (
     <main className="relative min-h-screen overflow-hidden">
-      {/* ambient glows */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden
-      >
-
-      </div>
 
       <div className="relative mx-auto max-w-5xl px-6 py-12 md:px-10 lg:px-16">
         {/* back button */}

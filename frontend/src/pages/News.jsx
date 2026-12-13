@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { getNews } from "../api/space";
 
 const formatDate = (value) =>
-  value
+  value && Number.isFinite(Date.parse(value))
     ? new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -61,7 +60,7 @@ const SourceAction = ({ article }) =>
 const ImageBlank = ({ className = "" }) => (
   <div
     aria-hidden="true"
-    className={`relative overflow-hidden bg-[linear-gradient(135deg,rgba(8,12,24,0.98)_0%,rgba(24,28,48,0.95)_52%,rgba(6,8,18,0.98)_100%)] ${className}`}
+    className={`overflow-hidden bg-[linear-gradient(135deg,rgba(8,12,24,0.98)_0%,rgba(24,28,48,0.95)_52%,rgba(6,8,18,0.98)_100%)] ${className}`}
   >
     <div className="absolute inset-0 animate-pulse bg-[linear-gradient(110deg,transparent_0%,rgba(255,255,255,0.06)_45%,transparent_70%)]" />
   </div>
@@ -76,7 +75,8 @@ const ArticleImage = ({ article, className = "", loading = "lazy" }) => {
 
   return (
     <div className={`relative overflow-hidden bg-zinc-950 ${className}`}>
-      {(!isLoaded || hasFailed) && <ImageBlank className="absolute inset-0" />}
+      {src && !hasFailed && !isLoaded && <ImageBlank className="absolute inset-0" />}
+      {(!src || hasFailed) && <div aria-hidden="true" className="absolute inset-0 bg-[url(/space/nebula.webp)] bg-cover bg-center opacity-50" />}
       {src && !hasFailed && (
         <img
           src={src}
@@ -122,12 +122,12 @@ const News = () => {
 
     try {
       const response = await getNews();
-      setArticles(response.data?.results || []);
-    } catch (err) {
-      setError(
-        err?.response?.data?.error ||
-          "The news feed could not be reached right now.",
-      );
+      const items = Array.isArray(response.data) ? response.data : response.data?.results;
+      if (!Array.isArray(items)) throw new Error("Invalid news response");
+      setArticles(items);
+      setActiveSource(previous => items.some(item => item.news_site === previous) ? previous : "All");
+    } catch {
+      setError("The news feed could not be reached right now.");
     } finally {
       setLoading(false);
     }
@@ -165,21 +165,13 @@ const News = () => {
 
   return (
     <main className="relative min-h-screen overflow-hidden px-5 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden"></div>
 
       <section className="relative mx-auto max-w-7xl">
         <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
           <div className="space-y-5">
             <div className="max-w-3xl space-y-4">
-              <h1 className="text-4xl font-light leading-tight text-white sm:text-5xl lg:text-6xl">
-                Space news,
-                <br />
-                freshly pulled into orbit.
-              </h1>
-              <p className="max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">
-                Track the latest discoveries, launches, mission updates, and
-                industry signals from trusted space reporting sources.
-              </p>
+              <h1 className="page-title">Space <em>news</em></h1>
+              <p className="max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">Discoveries, spaceflight and mission updates from across the industry.</p>
             </div>
           </div>
 
@@ -199,9 +191,10 @@ const News = () => {
               className="mt-3 w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-white/50"
             />
             <div className="mt-4 flex items-center justify-between gap-3 text-xs text-zinc-500">
-              <span>{filteredArticles.length} stories showing</span>
+              <span>{loading ? "Loading stories…" : error && !articles.length ? "Feed unavailable" : filteredArticles.length + " stories showing"}</span>
               <button
                 type="button"
+                disabled={loading}
                 onClick={loadNews}
                 className="rounded-full border border-white/10 px-3 py-1.5 text-zinc-300 transition-colors hover:bg-white/8 hover:text-white"
               >
@@ -211,11 +204,12 @@ const News = () => {
           </div>
         </div>
 
-        <div className="mt-8 flex gap-2 overflow-x-auto pb-2">
+        {articles.length > 0 && <div className="mt-8 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin] [scrollbar-color:#49495c_transparent]">
           {sources.map((source) => (
             <button
               type="button"
               key={source}
+              aria-pressed={activeSource === source}
               onClick={() => setActiveSource(source)}
               className={`shrink-0 rounded-full border px-4 py-2 text-sm transition-colors ${
                 activeSource === source
@@ -226,9 +220,9 @@ const News = () => {
               {source}
             </button>
           ))}
-        </div>
+        </div>}
 
-        {error && (
+        {!loading && error && (
           <div className="mt-6 rounded-3xl border border-amber-300/20 bg-amber-300/8 p-5 text-sm text-amber-100">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <p>{error}</p>
@@ -255,15 +249,15 @@ const News = () => {
           ) : leadStory ? (
             <>
               <article className="group overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/75 shadow-[0_24px_60px_rgba(0,0,0,0.32)] backdrop-blur-xl lg:col-span-2">
-                <ArticleLink article={leadStory} className="block">
-                  <div className="relative overflow-hidden">
+                <ArticleLink article={leadStory} className="block h-full">
+                  <div className="relative flex h-full min-h-96 items-end overflow-hidden">
                     <ArticleImage
                       article={leadStory}
-                      className="h-[22rem] sm:h-[26rem]"
+                      className="absolute! inset-0"
                       loading="eager"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 space-y-4 p-6 sm:p-8">
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-transparent" />
+                    <div className="relative space-y-4 px-6 pb-6 pt-36 sm:px-8 sm:pb-8">
                       <div className="flex flex-wrap gap-2 text-xs text-zinc-200">
                         <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1 backdrop-blur">
                           {leadStory.news_site || "Space News"}
@@ -272,7 +266,7 @@ const News = () => {
                           {formatDate(leadStory.published_at)}
                         </span>
                       </div>
-                      <h2 className="max-w-3xl text-2xl font-semibold leading-tight text-white sm:text-4xl">
+                      <h2 className="max-w-3xl text-2xl font-semibold leading-tight text-white sm:text-4xl wrap-anywhere">
                         {leadStory.title}
                       </h2>
                       <p className="max-w-2xl text-sm leading-6 text-zinc-300">
@@ -320,9 +314,9 @@ const News = () => {
                 </article>
               ))}
             </>
-          ) : (
+          ) : error ? null : (
             <div className="rounded-3xl border border-dashed border-white/12 bg-white/5 p-8 text-center text-sm text-zinc-400 lg:col-span-3">
-              No stories match your current filters.
+              {articles.length ? <>No stories match these filters.{" "}<button className="text-white underline" onClick={() => { setActiveSource("All"); setQuery(""); }}>Clear filters</button></> : "No stories available yet."}
             </div>
           )}
         </div>

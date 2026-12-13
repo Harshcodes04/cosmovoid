@@ -56,11 +56,6 @@ const MediaCarousel = ({ images = [], videos = [], name = "" }) => {
     setPlaying(false);
   }, [items.length]);
 
-  // Reset play state when slide changes
-  useEffect(() => {
-    setPlaying(false);
-  }, [current]);
-
   if (!items.length) {
     return (
       <div className="flex h-[420px] items-center justify-center rounded-3xl border border-white/10 bg-zinc-950/60 text-zinc-600">
@@ -304,7 +299,6 @@ const RocketDetails = () => {
   if (loading)
     return (
       <main className="relative min-h-screen">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden"></div>
         <SkeletonDetail />
       </main>
     );
@@ -341,11 +335,6 @@ const RocketDetails = () => {
 
   return (
     <main className="relative min-h-screen overflow-hidden pb-24 pt-10">
-      {/* ambient glows */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden
-      ></div>
 
       <div className="relative mx-auto max-w-7xl px-5 md:px-10 lg:px-14 xl:px-20">
         {/* breadcrumb */}

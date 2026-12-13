@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Navbar from "../components/NavBar";
 import { getJournalEntries } from "../api/space";
 
 const formatDate = (value) => {
@@ -55,14 +54,7 @@ const Journal = () => {
 
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
-
       <main className="relative overflow-hidden px-6 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
-        <div className="pointer-events-none absolute inset-0">
-
-        </div>
 
         <section className="relative mx-auto max-w-6xl space-y-8">
           <div className="flex flex-col gap-5 border-b border-white/10 pb-10 sm:flex-row sm:items-end sm:justify-between">
@@ -71,19 +63,14 @@ const Journal = () => {
                 My journal
               </p>
               <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-light tracking-[-0.06em] text-white sm:text-5xl">
-                  Your written orbit
-                </h1>
+                <h1 className="page-title">Observation <em>log</em></h1>
                 {!loading && entries.length > 0 && (
                   <span className="self-start mt-2 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white">
                     {entries.length}
                   </span>
                 )}
               </div>
-              <p className="max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">
-                Keep track of discoveries, thoughts, moods, and the stories
-                you want to remember after each deep-space rabbit hole.
-              </p>
+              <p className="max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">Your private notes, questions and discoveries.</p>
             </div>
 
             <div className="flex flex-wrap gap-3">

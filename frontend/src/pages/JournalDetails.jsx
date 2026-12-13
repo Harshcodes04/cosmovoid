@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import Navbar from "../components/NavBar";
 import { getJournalEntryById, deleteJournalEntry } from "../api/space";
 
 const formatDate = (value) => {
@@ -25,7 +24,7 @@ const JournalDetails = () => {
     try {
       await deleteJournalEntry(id);
       navigate("/journal", { replace: true });
-    } catch (err) {
+    } catch {
       setError("Failed to delete journal entry.");
       setDeleting(false);
     }
@@ -67,14 +66,7 @@ const JournalDetails = () => {
 
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
-
       <main className="relative overflow-hidden px-6 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
-        <div className="pointer-events-none absolute inset-0">
-
-        </div>
 
         <section className="relative mx-auto max-w-4xl space-y-8">
           <div className="flex flex-wrap gap-3">
@@ -114,7 +106,7 @@ const JournalDetails = () => {
               {error}
             </div>
           ) : entry ? (
-            <article className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 sm:p-10">
+            <article className="wrap-anywhere rounded-2xl border border-white/10 bg-white/[0.02] p-6 sm:p-10">
               <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.22em] text-zinc-400">
                 <span>{formatDate(entry.createdAt)}</span>
                 {entry.mood ? (
@@ -145,7 +137,7 @@ const JournalDetails = () => {
                 </div>
               ) : null}
 
-              {`Location: ${entry.observationLocation}`}
+              {entry.observationLocation && <p className="mt-6 text-sm text-zinc-400">{entry.observationLocation}</p>}
             </article>
           ) : (
             <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-sm text-zinc-300">

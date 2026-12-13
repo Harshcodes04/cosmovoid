@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import Navbar from "../components/NavBar";
 import { getJournalEntryById, updateJournalEntry } from "../api/space";
 
 const moodOptions = ["excited", "curious", "reflective", "sad", "happy"];
@@ -33,7 +32,7 @@ const JournalEdit = () => {
             observationLocation: entry.observationLocation || "",
           });
         }
-      } catch (err) {
+      } catch {
         setError("Could not load journal entry.");
       } finally {
         setLoading(false);
@@ -80,8 +79,7 @@ const JournalEdit = () => {
   if (loading) {
     return (
       <>
-        <header><Navbar /></header>
-        <main className="relative overflow-hidden px-6 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
+      <main className="relative overflow-hidden px-6 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-sm text-zinc-300">
             Loading your journal entry...
           </div>
@@ -92,14 +90,7 @@ const JournalEdit = () => {
 
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
-
       <main className="relative overflow-hidden px-6 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
-        <div className="pointer-events-none absolute inset-0">
-
-        </div>
 
         <section className="relative mx-auto max-w-4xl space-y-8">
           <div className="flex flex-col gap-5 border-b border-white/10 pb-10 sm:flex-row sm:items-end sm:justify-between">
@@ -107,12 +98,8 @@ const JournalEdit = () => {
               <p className="text-xs uppercase tracking-[0.26em] text-zinc-400">
                 Edit journal entry
               </p>
-              <h1 className="text-4xl font-light tracking-[-0.06em] text-white sm:text-5xl">
-                Refine your thoughts
-              </h1>
-              <p className="max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">
-                Update your notes, correct details, or add new discoveries.
-              </p>
+              <h1 className="page-title">Edit <em>observation</em></h1>
+              <p className="max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">Update the details of your entry.</p>
             </div>
 
             <Link

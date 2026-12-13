@@ -1,3 +1,4 @@
+import Brand from "../components/Brand";
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
@@ -37,27 +38,16 @@ const Login = () => {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#080808] text-white flex flex-col">
-      {/* ambient glows */}
-
-
-      {/* top bar */}
-      <div className="relative z-10 p-6">
-        <Link to="/" className="inline-flex items-center gap-0.5">
-          <span className="text-lg font-bold tracking-[0.24em] text-white">COSMO</span>
-          <span className="text-lg font-bold tracking-[0.24em] text-white">VOID</span>
-        </Link>
-      </div>
-
-      {/* card */}
-      <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-8 shadow-[0_0_80px_rgba(0,0,0,0.6)] backdrop-blur-xl space-y-6">
+    <main className="account-page">
+      <Brand />
+      <div className="account-body">
+        <div className="account-box space-y-6">
             <div className="text-center">
-              <h2 className="text-3xl font-semibold text-white">
+              <h1>
                 Welcome back
-              </h2>
+              </h1>
               <p className="text-sm text-white/50 mt-2">
-                Continue your journey through the cosmos
+                Sign in to your personal observatory.
               </p>
             </div>
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -68,10 +58,11 @@ const Login = () => {
               ) : null}
               <div className="relative">
                 <input
+                  aria-label="Email or username" autoComplete="username"
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="pilot@cosmovoid.space"
+                  placeholder="you@example.com"
                   className="w-full px-4 py-3 bg-transparent border border-white/10 rounded-lg outline-none focus:border-white/60 transition"
                   required
                 />
@@ -81,15 +72,16 @@ const Login = () => {
               </div>
               <div className="relative">
                 <input
+                  aria-label="Password" autoComplete="current-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your star-map key"
+                  placeholder="Enter your password"
                   className="w-full px-4 py-3 bg-transparent border border-white/10 rounded-lg outline-none focus:border-white/60 transition"
                   required
                 />
                 <span className="absolute -top-2 left-3 bg-[#0a0a0a] px-1 text-xs text-white/50">
-                  Access Key
+                  Password
                 </span>
               </div>
               <div className="flex justify-end">
@@ -102,13 +94,13 @@ const Login = () => {
                 disabled={submitting}
                 className="w-full py-3 rounded-lg bg-white text-zinc-950 hover:bg-zinc-100 transition font-semibold tracking-wide disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                {submitting ? "Launching..." : "Launch Session"}
+                {submitting ? "Signing in…" : "Sign in"}
               </button>
             </form>
             <p className="text-center text-sm text-white/50">
               New here?{" "}
               <Link to="/signup" className="text-white hover:underline">
-                Create your logbook
+                Create an account
               </Link>
             </p>
         </div>

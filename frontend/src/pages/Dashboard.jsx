@@ -1,6 +1,6 @@
+import { sections } from "../sections";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Navbar from "../components/NavBar";
 import { useAuth } from "../context/useAuth";
 import {
   getApod,
@@ -38,20 +38,13 @@ const neos = (p) => {
   return p.near_earth_objects[d] || [];
 };
 
-const quickLinks = [
-  { prefix: "[L]", label: "Launches", to: "/launches" },
-  { prefix: "[R]", label: "Rockets", to: "/rockets" },
-  { prefix: "[C]", label: "Crew", to: "/crew" },
-  { prefix: "[G]", label: "Gallery", to: "/gallery" },
-  { prefix: "[N]", label: "News", to: "/news" },
-  { prefix: "[E]", label: "Events", to: "/events" },
-];
+const quickLinks = sections.slice(0, 7);
 
 const Box = ({ children, className = "", variant = "gray" }) => {
   const styles = {
-    black: "bg-black border-zinc-900",
+    black: "bg-zinc-950/80 border-white/10",
     gray: "bg-zinc-950 border-zinc-800",
-    blue: "bg-[#0a0c18] border-[#161c36]",
+    blue: "bg-zinc-950/80 border-white/10",
   };
   return (
     <div
@@ -64,7 +57,7 @@ const Box = ({ children, className = "", variant = "gray" }) => {
 
 const SectionTitle = ({ title }) => (
   <div className="mb-6">
-    <h2 className="text-sm font-bold text-white uppercase tracking-widest">
+    <h2 className="kicker">
       {title}
     </h2>
   </div>
@@ -72,7 +65,7 @@ const SectionTitle = ({ title }) => (
 
 const Loader = () => (
   <p className="text-xs text-zinc-400 font-mono animate-pulse">
-    [ Awaiting Data Stream... ]
+    Loading…
   </p>
 );
 
@@ -134,20 +127,11 @@ const Dashboard = () => {
 
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
-
       <main className="min-h-screen px-6 pt-6 pb-20 md:px-10 lg:px-14 xl:px-20 max-w-[1400px] mx-auto selection:bg-zinc-800 selection:text-white font-sans">
         {/* HERO */}
         <section className="mb-12">
-          <h1 className="text-3xl sm:text-4xl text-white font-medium tracking-tight mb-3">
-            Mission Control
-          </h1>
-          <p className="max-w-2xl text-zinc-400 text-sm leading-relaxed mb-6 font-mono">
-            &gt; Pilot: {name} <br />
-            &gt; Status: Online
-          </p>
+          <h1 className="page-title">Mission <em>control</em></h1>
+          <p className="mt-4 text-zinc-300">Welcome back, {name}.</p>
           {error && (
             <p className="text-xs text-red-400 mb-6 font-mono">[!] {error}</p>
           )}
@@ -195,7 +179,7 @@ const Dashboard = () => {
                     ) : (
                       <div className="flex h-full w-full items-center justify-center border border-zinc-900 bg-zinc-950">
                         <p className="text-xs text-zinc-400 font-mono">
-                          [ Visual feed pending ]
+                          Image unavailable
                         </p>
                       </div>
                     )}
@@ -224,7 +208,7 @@ const Dashboard = () => {
                         onClick={() => setApodExpanded((x) => !x)}
                         className="text-xs font-mono text-zinc-300 hover:text-white transition-colors mt-6 block"
                       >
-                        {apodExpanded ? "[- Collapse]" : "[+ Expand]"}
+                        {apodExpanded ? "Show less" : "Read more"}
                       </button>
                     )}
                   </>
@@ -257,7 +241,7 @@ const Dashboard = () => {
                   </>
                 )}
               </div>
-              <div className="pt-6 border-t border-[#161c36]">
+              <div className="pt-6 border-t border-white/10">
                 <p className="text-xs text-zinc-300 font-mono mb-2 uppercase tracking-widest">
                   Next Launch
                 </p>
@@ -279,12 +263,12 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
-            <div className="mt-8 pt-6 border-t border-[#161c36]">
+            <div className="mt-8 pt-6 border-t border-white/10">
               <Link
                 to="/launches"
                 className="text-xs font-mono text-white hover:text-white transition-colors"
               >
-                &gt; Access full schedule
+                View schedule →
               </Link>
             </div>
           </Box>
@@ -333,7 +317,7 @@ const Dashboard = () => {
                 to="/asteroids"
                 className="text-xs font-mono text-white hover:text-white transition-colors"
               >
-                &gt; View all asteroids and their severity level
+                Open asteroid watch →
               </Link>
             </div>
           </Box>
@@ -361,7 +345,7 @@ const Dashboard = () => {
                       rel="noreferrer"
                       className="text-xs font-mono text-zinc-300 hover:text-white transition-colors"
                     >
-                      [ Read Source ]
+                      Read article ↗
                     </a>
                   </article>
                 ))
@@ -376,49 +360,47 @@ const Dashboard = () => {
                 to="/news"
                 className="text-xs font-mono text-white hover:text-white transition-colors"
               >
-                &gt; Checkout more
+                More stories →
               </Link>
             </div>
           </Box>
 
           <Box variant="blue" className="h-full">
-            <SectionTitle title="Explore Other Sections" />
-            <div className="grid grid-cols-2 gap-4">
+            <SectionTitle title="Explore" />
+            <div className="grid sm:grid-cols-2 gap-3">
               {quickLinks.map((l) => (
                 <Link
                   key={l.to}
                   to={l.to}
-                  className="flex items-center gap-3 p-4 border border-[#161c36] hover:border-[#2a345e] bg-[#0a0c18] hover:bg-[#0c1024] transition-colors"
+                  className="flex items-center gap-3 p-4 border border-white/10 hover:border-white/20 bg-white/3 hover:bg-white/6 transition-colors"
                 >
-                  <span className="text-zinc-400 font-mono text-xs">
-                    {l.prefix}
-                  </span>
+                  <l.icon size={17} color="var(--lilac)" />
                   <span className="text-sm text-zinc-300 font-medium">
                     {l.label}
                   </span>
                 </Link>
               ))}
             </div>
-            <div className="mt-8 pt-6 border-t border-[#161c36]">
+            <div className="mt-8 pt-6 border-t border-white/10">
               <Link
                 to="/explore"
                 className="text-xs font-mono text-white hover:text-white transition-colors"
               >
-                &gt; View all sections
+                View all sections →
               </Link>
             </div>
           </Box>
 
           <Box className="lg:col-span-2" variant="black">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-sm font-bold text-white uppercase tracking-widest">
+              <h2 className="kicker">
                 Recent Journal Entries
               </h2>
               <Link
                 to="/journal/new"
                 className="text-xs font-mono text-white hover:text-white transition-colors"
               >
-                [+ Write Entry]
+                Write an entry →
               </Link>
             </div>
 
@@ -452,7 +434,7 @@ const Dashboard = () => {
                     to="/journal"
                     className="text-xs font-mono text-zinc-300 hover:text-white transition-colors"
                   >
-                    &gt; Access Full Archive
+                    View journal →
                   </Link>
                 </div>
               )}

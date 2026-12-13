@@ -6,7 +6,7 @@ const ProtectedRoute = ({ children }) => {
   const location = useLocation();
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <main className="wrap py-20 text-zinc-300" role="status">Opening your account…</main>;
   }
 
   return user ? (

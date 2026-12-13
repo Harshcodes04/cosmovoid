@@ -1,3 +1,4 @@
+import FeedNotice from "../components/FeedNotice";
 import { useEffect, useMemo, useState } from "react";
 import { getAsteroids } from "../api/space";
 
@@ -320,7 +321,7 @@ const Asteroids = () => {
         const res = await getAsteroids();
         if (!active) return;
         setNeos(parseNeos(res.data));
-      } catch (err) {
+      } catch {
         if (!active) return;
         setError("Near-Earth object data could not be reached right now.");
       } finally {
@@ -358,17 +359,11 @@ const Asteroids = () => {
 
   return (
     <main className="relative min-h-screen overflow-hidden px-5 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
-      {/* ambient glows */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden"></div>
 
       <section className="relative mx-auto max-w-7xl">
         <div className="mb-8 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="space-y-4">
-            <h1 className="text-4xl font-light leading-tight tracking-[-0.05em] text-white sm:text-5xl lg:text-6xl">
-              Near-Earth
-              <br />
-              <span className="text-zinc-500">asteroid watch.</span>
-            </h1>
+            <h1 className="page-title">Asteroid <em>watch</em></h1>
             <p className="max-w-2xl text-sm leading-7 text-zinc-400">
               Real-time tracking data from NASA's Center for Near Earth Object
               Studies (CNEOS) for{" "}
@@ -447,11 +442,7 @@ const Asteroids = () => {
           </div>
         )}
 
-        {error && (
-          <div className="mb-6 rounded-2xl border border-amber-300/20 bg-amber-300/[0.07] p-5 text-sm text-amber-200">
-            {error}
-          </div>
-        )}
+        {error && <FeedNotice>{error}</FeedNotice>}
 
         {!loading && !error && (
           <div className="mb-5 flex flex-wrap gap-4 text-xs text-zinc-500">
@@ -471,7 +462,7 @@ const Asteroids = () => {
 
         {loading ? (
           <Skeleton />
-        ) : filtered.length ? (
+        ) : error ? null : filtered.length ? (
           <div className="space-y-2.5">
             {filtered.map((asteroid) => (
               <AsteroidCard

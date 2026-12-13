@@ -1,3 +1,4 @@
+import FeedNotice from "../components/FeedNotice";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getAstronauts } from "../api/space";
@@ -150,12 +151,7 @@ export default function Crew() {
   const [visibleCount, setVisibleCount] = useState(12);
 
   useEffect(() => {
-    setVisibleCount(12);
-  }, [filter]);
-
-  useEffect(() => {
     let live = true;
-    setData((prev) => ({ ...prev, loading: true }));
     (async () => {
       try {
         const res = await getAstronauts({ limit: 80 });
@@ -173,7 +169,7 @@ export default function Crew() {
           error:
             err?.response?.status === 429
               ? "Astronaut data is temporarily rate-limited"
-              : "Failed to load astronauts",
+              : "The crew directory is temporarily unavailable.",
         });
       }
     })();
@@ -192,29 +188,15 @@ export default function Crew() {
   return (
     <>
       <main className="relative min-h-screen overflow-hidden">
-        {/* ambient glows */}
-        <div
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-          aria-hidden
-        >
-
-        </div>
 
         <div className="relative mx-auto max-w-7xl px-6 py-12 md:px-10 lg:px-16 xl:px-20">
           {/* header */}
           <div className="mb-10">
-            <p className="text-[10px] uppercase tracking-[0.32em] text-zinc-700">
-              Global Astronaut Registry
+            <p className="kicker">
+              Crew registry
             </p>
-            <h1 className="mt-3 text-4xl font-light tracking-[-0.05em] text-white sm:text-5xl">
-              The humans
-              <br />
-              <span className="text-zinc-600">among the stars.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-sm leading-6 text-zinc-500">
-              Profiles, mission histories, and real-time status of astronauts
-              across all global space agencies.
-            </p>
+            <h1 className="page-title">Astronaut <em>directory</em></h1>
+            <p className="mt-4 max-w-lg text-sm leading-6 text-zinc-500">Browse crew profiles, flight histories and mission assignments.</p>
           </div>
 
           {/* filters */}
@@ -222,7 +204,7 @@ export default function Crew() {
             {FILTERS.map((f) => (
               <button
                 key={f}
-                onClick={() => setFilter(f)}
+                onClick={() => { setFilter(f); setVisibleCount(12); }}
                 className={`rounded-full border px-4 py-1.5 text-xs font-medium uppercase tracking-[0.15em] transition-all ${
                   filter === f
                     ? "border-white/40 bg-white/10 text-white"
@@ -242,12 +224,7 @@ export default function Crew() {
               ))}
             </div>
           ) : data.error ? (
-            <div className="rounded-3xl border border-red-400/15 bg-red-400/5 p-8 text-center">
-              <p className="text-sm text-red-400">{data.error}</p>
-              <p className="mt-1 text-xs text-zinc-600">
-                Please try again later.
-              </p>
-            </div>
+            <FeedNotice>{data.error}</FeedNotice>
           ) : visibleAstronauts.length === 0 ? (
             <div className="rounded-3xl border border-white/6 bg-white/3 p-12 text-center">
               <p className="text-sm text-zinc-500">
@@ -275,7 +252,7 @@ export default function Crew() {
             </>
           )}
 
-          <p className="mt-10 text-center text-[10px] text-zinc-800">
+          <p className="mt-10 text-center text-[11px] text-zinc-500">
             Data from{" "}
             <a
               href="https://thespacedevs.com"

@@ -1,3 +1,4 @@
+import FeedNotice from "../components/FeedNotice";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getRockets } from "../api/space";
@@ -218,27 +219,14 @@ const Rockets = () => {
 
   return (
     <main className="relative min-h-screen overflow-hidden px-5 pb-20 pt-10 md:px-10 lg:px-14 xl:px-20">
-      {/* ambient glows */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden
-      ></div>
 
       <section className="relative mx-auto max-w-7xl">
         {/* header */}
         <div className="mb-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-5">
             <div>
-              <h1 className="text-4xl font-light leading-none tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl">
-                The Rocket
-                <br />
-                <span className="text-zinc-500">Catalogue</span>
-              </h1>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-zinc-400 sm:text-base">
-                Every vehicle built to breach the atmosphere — from Falcon's
-                first flights to the colossal ambition of Starship. Explore
-                engine specs, payload capacity, and mission history.
-              </p>
+              <h1 className="page-title">Rocket <em>catalogue</em></h1>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-zinc-400 sm:text-base">Compare engine specifications, payload capacity and flight history.</p>
             </div>
           </div>
 
@@ -286,20 +274,7 @@ const Rockets = () => {
         </div>
 
         {/* error */}
-        {error && (
-          <div className="mb-8 rounded-3xl border border-red-400/20 bg-red-400/8 p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-red-200">{error}</p>
-              <button
-                type="button"
-                onClick={load}
-                className="w-fit rounded-full bg-red-200 px-5 py-2 text-sm font-semibold text-zinc-950 transition-opacity hover:opacity-90"
-              >
-                Retry
-              </button>
-            </div>
-          </div>
-        )}
+        {error && <FeedNotice retry={load}>{error}</FeedNotice>}
 
         {/* grid */}
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -309,7 +284,7 @@ const Rockets = () => {
                 <SkeletonCard key={i} />
               ))}
             </>
-          ) : filtered.length > 0 ? (
+          ) : error ? null : filtered.length > 0 ? (
             filtered.map((rocket, i) => (
               <RocketCard key={rocket.id} rocket={rocket} index={i} />
             ))

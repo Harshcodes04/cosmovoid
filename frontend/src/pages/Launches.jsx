@@ -1,3 +1,4 @@
+import FeedNotice from "../components/FeedNotice";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -103,7 +104,6 @@ const LaunchCard = ({ launch }) => {
     launch.rocket?.configuration?.full_name ||
     launch.rocket?.configuration?.name ||
     "—";
-  const missionType = launch.mission?.type || "—";
   const orbit = launch.mission?.orbit?.name || "";
   const pad = launch.pad?.name || "TBD";
   const location = trim(launch.pad?.location?.name || "", 28);
@@ -210,10 +210,6 @@ export default function Launches() {
   const [visibleCount, setVisibleCount] = useState(9);
 
   useEffect(() => {
-    setVisibleCount(9);
-  }, [tab, agency]);
-
-  useEffect(() => {
     let live = true;
     (async () => {
       const [upR, prevR] = await Promise.allSettled([
@@ -229,7 +225,7 @@ export default function Launches() {
         loading: false,
         error:
           upR.status === "rejected" && prevR.status === "rejected"
-            ? "Failed to load launches"
+            ? "The launch schedule is temporarily unavailable."
             : null,
       });
     })();
@@ -239,53 +235,27 @@ export default function Launches() {
   }, []);
 
   const pool = tab === "upcoming" ? data.upcoming : data.previous;
-  const filtered =
-    agency === "All"
-      ? pool
-      : pool.filter((l) =>
-          l.launch_service_provider?.name
-            ?.toLowerCase()
-            .includes(agency.toLowerCase()),
-        );
-
-  const counts = {};
-  AGENCIES.forEach((a) => {
-    counts[a] =
-      a === "All"
-        ? pool.length
-        : pool.filter((l) =>
-            l.launch_service_provider?.name
-              ?.toLowerCase()
-              .includes(a.toLowerCase()),
-          ).length;
-  });
+  const launchesByAgency = { All: pool };
+  for (const name of AGENCIES.slice(1)) {
+    const key = name.toLowerCase();
+    launchesByAgency[name] = pool.filter(({ launch_service_provider: provider }) =>
+      provider?.abbrev?.toLowerCase() === key || provider?.name?.toLowerCase().includes(key)
+    );
+  }
+  const filtered = launchesByAgency[agency];
 
   return (
     <>
       <main className="relative min-h-screen overflow-hidden">
-        {/* ambient glows */}
-        <div
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-          aria-hidden
-        >
-
-        </div>
 
         <div className="relative mx-auto max-w-7xl px-6 py-12 md:px-10 lg:px-16 xl:px-20">
           {/* header */}
           <div className="mb-10">
-            <p className="text-[10px] uppercase tracking-[0.32em] text-zinc-700">
-              Global mission tracker
+            <p className="kicker">
+              Launch Library
             </p>
-            <h1 className="mt-3 text-4xl font-light tracking-[-0.05em] text-white sm:text-5xl">
-              All agencies.
-              <br />
-              <span className="text-zinc-600">Every launch.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-sm leading-6 text-zinc-500">
-              SpaceX, NASA, ESA, ISRO, and beyond — every orbital launch from
-              every agency, live via Launch Library 2.
-            </p>
+            <h1 className="page-title">Launch <em>schedule</em></h1>
+            <p className="mt-4 max-w-lg text-sm leading-6 text-zinc-500">Follow upcoming launches and look back at past missions from agencies around the world.</p>
           </div>
 
           {/* tab toggle */}
@@ -293,7 +263,7 @@ export default function Launches() {
             {["upcoming", "previous"].map((t) => (
               <button
                 key={t}
-                onClick={() => setTab(t)}
+                onClick={() => { setTab(t); setVisibleCount(9); }}
                 className={`rounded-full border px-5 py-2 text-sm font-medium capitalize transition-all ${
                   tab === t
                     ? "border-white/20 bg-white text-zinc-950"
@@ -320,7 +290,7 @@ export default function Launches() {
             {AGENCIES.map((a) => (
               <button
                 key={a}
-                onClick={() => setAgency(a)}
+                onClick={() => { setAgency(a); setVisibleCount(9); }}
                 className={`rounded-full border px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-all ${
                   agency === a
                     ? "border-white/40 bg-white/10 text-white"
@@ -328,8 +298,8 @@ export default function Launches() {
                 }`}
               >
                 {a}
-                {!data.loading && counts[a] > 0 && (
-                  <span className="ml-1.5 opacity-50">{counts[a]}</span>
+                {!data.loading && launchesByAgency[a].length > 0 && (
+                  <span className="ml-1.5 opacity-50">{launchesByAgency[a].length}</span>
                 )}
               </button>
             ))}
@@ -343,12 +313,7 @@ export default function Launches() {
               ))}
             </div>
           ) : data.error ? (
-            <div className="rounded-3xl border border-red-400/15 bg-red-400/5 p-8 text-center">
-              <p className="text-sm text-red-400">{data.error}</p>
-              <p className="mt-1 text-xs text-zinc-600">
-                Launch Library 2 may be rate-limiting. Try again in a minute.
-              </p>
-            </div>
+            <FeedNotice>{data.error}</FeedNotice>
           ) : filtered.length === 0 ? (
             <div className="rounded-3xl border border-white/6 bg-white/3 p-12 text-center">
               <p className="text-sm text-zinc-500">
@@ -377,7 +342,7 @@ export default function Launches() {
           )}
 
           {/* attribution */}
-          <p className="mt-10 text-center text-[10px] text-zinc-800">
+          <p className="mt-10 text-center text-[11px] text-zinc-500">
             Data from{" "}
             <a
               href="https://thespacedevs.com"

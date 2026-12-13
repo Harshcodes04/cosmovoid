@@ -32,70 +32,22 @@ const stripHtml = (str) =>
     : "";
 
 const fallbackImages = [
-  {
-    id: "fallback-carina",
-    title: "Cosmic Cliffs in the Carina Nebula",
-    date: "2022-07-12",
-    thumb:
-      "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001982/GSFC_20171208_Archive_e001982~thumb.jpg",
-    full: "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001982/GSFC_20171208_Archive_e001982~large.jpg",
-    description:
-      "A glittering star-forming region where young stars sculpt surrounding gas and dust into glowing ridges.",
-  },
-  {
-    id: "fallback-eagle",
-    title: "Pillars of Creation",
-    date: "2014-10-17",
-    thumb: "https://images-assets.nasa.gov/image/PIA22912/PIA22912~thumb.jpg",
-    full: "https://images-assets.nasa.gov/image/PIA22912/PIA22912~large.jpg",
-    description:
-      "Towering columns of gas and dust inside the Eagle Nebula, shaped by radiation from nearby newborn stars.",
-  },
-  {
-    id: "fallback-orion",
-    title: "Orion Nebula",
-    date: "2012-02-01",
-    thumb: "https://images-assets.nasa.gov/image/PIA13959/PIA13959~thumb.jpg",
-    full: "https://images-assets.nasa.gov/image/PIA13959/PIA13959~large.jpg",
-    description:
-      "One of the closest stellar nurseries to Earth, filled with hot young stars and dramatic clouds of illuminated gas.",
-  },
-  {
-    id: "fallback-hubble",
-    title: "Hubble Deep Field",
-    date: "1995-12-18",
-    thumb: "https://images-assets.nasa.gov/image/PIA23645/PIA23645~thumb.jpg",
-    full: "https://images-assets.nasa.gov/image/PIA23645/PIA23645~large.jpg",
-    description:
-      "A deep-space view packed with distant galaxies, revealing how much structure hides inside a tiny patch of sky.",
-  },
-  {
-    id: "fallback-saturn",
-    title: "Saturn in Natural Color",
-    date: "2013-10-17",
-    thumb: "https://images-assets.nasa.gov/image/PIA17172/PIA17172~thumb.jpg",
-    full: "https://images-assets.nasa.gov/image/PIA17172/PIA17172~large.jpg",
-    description:
-      "Saturn's rings stretch around the planet in a calm, luminous portrait from NASA's planetary archives.",
-  },
-  {
-    id: "fallback-jupiter",
-    title: "Jupiter Cloud Tops",
-    date: "2017-05-25",
-    thumb: "https://images-assets.nasa.gov/image/PIA21641/PIA21641~thumb.jpg",
-    full: "https://images-assets.nasa.gov/image/PIA21641/PIA21641~large.jpg",
-    description:
-      "Bands, storms, and swirling cloud structures show the restless atmosphere of the solar system's largest planet.",
-  },
-];
+  ["nebula", "Stellar nursery", "Pillars of interstellar dust rise against a field of stars."],
+  ["saturn", "Saturn", "A low angle reveals the thin bands of Saturn’s rings."],
+  ["quasar", "Quasar", "Twin jets emerge above and below a bright accretion disk."],
+  ["aurora", "Northern lights", "A meteor crosses a curtain of green light above a mountain ridge."],
+  ["asteroid", "Near-Earth asteroid", "Sidelight reveals the ridges and craters of a rocky body."],
+  ["launch", "Liftoff", "Evening light catches the exhaust plume of a rising rocket."],
+].map(([id, title, description]) => ({
+  id, title, description, source: "Cosmovoid illustration",
+  thumb: "/space/" + id + ".webp", full: "/space/" + id + ".webp",
+}));
 
 const fallbackApod = {
-  title: "Astronomy Picture of the Day",
-  date: new Date().toISOString().slice(0, 10),
+  title: "Sagittarius A*",
   media_type: "image",
-  url: fallbackImages[0].full,
-  explanation:
-    "The live APOD feed is unavailable right now — showing a backup NASA image until the backend reconnects.",
+  url: "/space/black-hole.webp",
+  explanation: "An artist’s impression of the black hole at the heart of the Milky Way. The band of light traces hot material orbiting the dark center.",
 };
 
 const formatDate = (value) =>
@@ -192,18 +144,10 @@ const fetchMediaPage = async (query, page = 1) => {
 const ImageCard = ({ src, alt, className = "", loading = "lazy" }) => {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const imgRef = useRef(null);
 
-  // If the image is already in the browser cache it fires onLoad before React
-  // attaches the handler — check .complete on mount.
-  useEffect(() => {
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
-      setLoaded(true);
-    }
-  }, []);
 
   return (
-    <div className={`relative overflow-hidden bg-zinc-950 ${className}`}>
+    <div className={`${className.includes("absolute") ? "" : "relative"} overflow-hidden bg-zinc-950 ${className}`}>
       {/* Skeleton shown while loading or on error */}
       {(!loaded || failed) && (
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950/60 to-zinc-950">
@@ -218,7 +162,7 @@ const ImageCard = ({ src, alt, className = "", loading = "lazy" }) => {
       )}
       {src && !failed && (
         <img
-          ref={imgRef}
+          ref={img => { if (img?.complete && img.naturalWidth > 0) setLoaded(true); }}
           src={src}
           alt={alt}
           loading={loading}
@@ -275,6 +219,15 @@ const Gallery = () => {
   const [hasMore, setHasMore] = useState(true); // more pages/queries available?
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!selectedPhoto) return;
+    const close = event => {
+      if (event.key === "Escape") setSelectedPhoto(null);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [selectedPhoto]);
+
   // Derived: which photos to show right now
   const photos = allPhotos.length
     ? allPhotos.slice(
@@ -306,13 +259,13 @@ const Gallery = () => {
           ? shuffleArray(mediaResult.value)
           : [];
       setAllPhotos(items);
-      setHasMore(true); // always true initially — 5 queries to rotate through
+      setHasMore(mediaResult.status === "fulfilled");
       if (
         apodResult.status === "rejected" ||
         mediaResult.status === "rejected"
       ) {
         setError(
-          "Some NASA data could not be reached — showing cached or backup images.",
+          "Part of the NASA archive is offline. Cosmovoid illustrations are labeled separately.",
         );
       }
       setCurrentSet(0);
@@ -405,32 +358,24 @@ const Gallery = () => {
         : apod.thumbnail_url || photos[0]?.thumb || fallbackImages[0].thumb,
       full: isImage ? apod.url : photos[0]?.full || fallbackImages[0].full,
       description: stripHtml(apod.explanation) || "No description available.",
-      source: "Astronomy Picture of the Day",
+      source: apod === fallbackApod ? "Cosmovoid illustration" : "Astronomy Picture of the Day",
       copyright: stripHtml(apod.copyright),
     };
   }, [apod, photos]);
 
   return (
     <main className="relative min-h-screen overflow-hidden px-5 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden"></div>
 
       <section className="relative mx-auto max-w-7xl">
         <div className="mb-8 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-4">
-              <h1 className="text-4xl font-light leading-tight tracking-[-0.05em] text-white sm:text-5xl lg:text-6xl">
-                Gallery of the cosmos.
-              </h1>
-              <p className="max-w-2xl text-sm leading-7 text-zinc-400">
-                Today&apos;s Astronomy Picture of the Day and deep dive into
-                NASA image gallery.
-                <br />
-                Browse sets using controls below.
-              </p>
+              <h1 className="page-title">Space <em>gallery</em></h1>
+              <p className="max-w-2xl text-sm leading-7 text-zinc-400">Browse NASA’s Astronomy Picture of the Day and the image archive.</p>
             </div>
           </div>
 
-          {!loading && (
+          {!loading && allPhotos.length > 0 && (
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -481,11 +426,9 @@ const Gallery = () => {
                 <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border border-white/25 bg-white/[0.1] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white">
-                      Astronomy Picture of the Day
+                      {hero.source}
                     </span>
-                    <span className="text-xs text-zinc-500">
-                      {formatDate(hero.date)}
-                    </span>
+                    {hero.date && <span className="text-xs text-zinc-500">{formatDate(hero.date)}</span>}
                     {hero.copyright && (
                       <span className="text-xs text-zinc-600">
                         © {hero.copyright}
@@ -508,7 +451,7 @@ const Gallery = () => {
                   </button>
                 </div>
 
-                <div className="relative h-56 lg:h-auto">
+                <div className="relative h-56 lg:h-auto lg:min-h-80">
                   {hero.isVideo && hero.video?.type === "mp4" ? (
                     <video
                       key={hero.video.url}
@@ -565,7 +508,6 @@ const Gallery = () => {
             )}
 
             <div
-              id="gallery-grid"
               className={`grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 transition-opacity duration-300 ${
                 photoLoading ? "opacity-40 pointer-events-none" : "opacity-100"
               }`}
@@ -585,7 +527,7 @@ const Gallery = () => {
                   />
                   <div className="flex flex-1 flex-col p-5">
                     <p className="text-xs text-zinc-500">
-                      {formatDate(photo.date)}
+                      {photo.date ? formatDate(photo.date) : photo.source}
                     </p>
                     <h2 className="mt-2 text-base font-semibold leading-snug text-white">
                       {photo.title}
@@ -606,7 +548,7 @@ const Gallery = () => {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+            {allPhotos.length > 0 && <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
               <button
                 type="button"
                 onClick={() => goToSet(currentSet - 1)}
@@ -626,7 +568,7 @@ const Gallery = () => {
                 Next
                 <FaChevronRight className="size-3" />
               </button>
-            </div>
+            </div>}
           </div>
         )}
       </section>
@@ -707,9 +649,7 @@ const Gallery = () => {
                   <span className="rounded-full border border-white/10 px-3 py-1">
                     {selectedPhoto.source || "NASA"}
                   </span>
-                  <span className="rounded-full border border-white/10 px-3 py-1">
-                    {formatDate(selectedPhoto.date)}
-                  </span>
+                  {selectedPhoto.date && <span className="rounded-full border border-white/10 px-3 py-1">{formatDate(selectedPhoto.date)}</span>}
                 </div>
                 <h2
                   id="gallery-dialog-title"

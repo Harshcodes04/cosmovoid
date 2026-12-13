@@ -1,3 +1,4 @@
+import Brand from "../components/Brand";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { forgotPassword, resetPassword } from "../api/space";
@@ -7,6 +8,7 @@ const STEPS = { EMAIL: "email", OTP: "otp", DONE: "done" };
 const Field = ({ label, type = "text", value, onChange, placeholder, autoFocus }) => (
   <div className="relative">
     <input
+      aria-label={label}
       type={type}
       value={value}
       onChange={onChange}
@@ -92,20 +94,10 @@ const ForgotPassword = () => {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#080808] text-white flex flex-col">
-      {/* ambient glows */}
-
-
-      {/* top bar */}
-      <div className="relative z-10 p-6">
-        <Link to="/" className="inline-flex items-center gap-0.5">
-          <span className="text-lg font-bold tracking-[0.24em] text-white">COSMO</span>
-          <span className="text-lg font-bold tracking-[0.24em] text-white">VOID</span>
-        </Link>
-      </div>
-
-      <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-8 shadow-[0_0_80px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+    <main className="account-page">
+      <Brand />
+      <div className="account-body">
+        <div className="account-box">
 
           {step === STEPS.DONE ? (
             <div className="space-y-5 text-center">
@@ -179,7 +171,7 @@ const ForgotPassword = () => {
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="pilot@cosmovoid.space"
+                    placeholder="you@example.com"
                     autoFocus
                   />
                   <button
@@ -198,7 +190,8 @@ const ForgotPassword = () => {
                   <div className="relative">
                     <input
                       type="text"
-                      inputMode="numeric"
+                      aria-label="6-digit code"
+                  inputMode="numeric"
                       maxLength={6}
                       value={otp}
                       onChange={e => setOtp(e.target.value.replace(/\D/g, ""))}
@@ -246,7 +239,7 @@ const ForgotPassword = () => {
 
               <p className="mt-6 text-center text-sm text-white/40">
                 Remember your password?{" "}
-                <Link to="/login" className="text-white hover:underline">Login</Link>
+                <Link to="/login" className="text-white hover:underline">Sign in</Link>
               </p>
             </>
           )}

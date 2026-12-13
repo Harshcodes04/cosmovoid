@@ -1,4 +1,3 @@
-import Navbar from "../components/NavBar";
 import { Link } from "react-router-dom";
 
 const Terms = () => {
@@ -6,10 +5,6 @@ const Terms = () => {
 
   return (
     <main className="relative min-h-screen overflow-x-hidden px-6 pb-16 pt-10 md:px-10 lg:px-14 xl:px-20">
-      {/* Background gradients */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-
-      </div>
 
       <div className="relative mx-auto max-w-4xl space-y-12">
         {/* Header */}

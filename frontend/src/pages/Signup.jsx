@@ -1,3 +1,4 @@
+import Brand from "../components/Brand";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
@@ -9,6 +10,7 @@ const STEPS = { DETAILS: "details", OTP: "otp" };
 const Field = ({ label, type = "text", value, onChange, placeholder, autoFocus }) => (
   <div className="relative">
     <input
+      aria-label={label}
       type={type}
       value={value}
       onChange={onChange}
@@ -100,21 +102,10 @@ const Signup = () => {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#080808] text-white flex flex-col">
-      {/* ambient glows */}
-
-
-      {/* top bar */}
-      <div className="relative z-10 p-6">
-        <Link to="/" className="inline-flex items-center gap-0.5">
-          <span className="text-lg font-bold tracking-[0.24em] text-white">COSMO</span>
-          <span className="text-lg font-bold tracking-[0.24em] text-white">VOID</span>
-        </Link>
-      </div>
-
-      {/* card */}
-      <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-8 shadow-[0_0_80px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+    <main className="account-page">
+      <Brand />
+      <div className="account-body">
+        <div className="account-box">
 
           {/* step indicator */}
           <div className="mb-7 flex items-center gap-2">
@@ -148,7 +139,7 @@ const Signup = () => {
             </h1>
             <p className="mt-1 text-sm text-white/45">
               {step === STEPS.DETAILS
-                ? "Begin your journey through the cosmos"
+                ? "Save notes and revisit your observations."
                 : `We sent a 6-digit code to ${email}`}
             </p>
           </div>
@@ -163,7 +154,7 @@ const Signup = () => {
           {step === STEPS.DETAILS && (
             <form onSubmit={handleDetails} className="space-y-4">
               <Field label="Username" value={username} onChange={e => setUsername(e.target.value)} placeholder="cosmic_traveler" autoFocus />
-              <Field label="Email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="pilot@cosmovoid.space" />
+              <Field label="Email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
               <Field label="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 6 characters" />
               <Field label="Confirm password" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Repeat your password" />
               <button
@@ -182,6 +173,7 @@ const Signup = () => {
               <div className="relative">
                 <input
                   type="text"
+                  aria-label="6-digit code"
                   inputMode="numeric"
                   maxLength={6}
                   value={otp}
@@ -227,7 +219,7 @@ const Signup = () => {
 
           <p className="mt-6 text-center text-sm text-white/40">
             Already have an account?{" "}
-            <Link to="/login" className="text-white hover:underline">Login</Link>
+            <Link to="/login" className="text-white hover:underline">Sign in</Link>
           </p>
         </div>
       </div>

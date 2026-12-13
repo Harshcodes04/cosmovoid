@@ -1,11 +1,9 @@
-import { Link } from "react-router-dom";
 import {
   FaBookOpen,
   FaGlobeAsia,
   FaRegCompass,
   FaSatellite,
 } from "react-icons/fa";
-import Navbar from "../components/NavBar";
 
 const pillars = [
   {
@@ -24,7 +22,7 @@ const pillars = [
     Icon: FaBookOpen,
     label: "Command Deck",
     title: "Your private mission log",
-    copy: "Save mission details, favorite NASA photography, and document your own stargazing observations in your encrypted personal journal.",
+    copy: "Save mission details, favorite NASA photography, and document your own stargazing observations in your personal journal.",
   },
 ];
 
@@ -39,9 +37,9 @@ const About = () => {
     <main className="min-h-screen px-6 pt-6 pb-16 md:px-12 lg:px-20 max-w-5xl mx-auto selection:bg-zinc-800 selection:text-white">
       {/* Narrative Hero */}
       <section className="max-w-2xl mt-4 mb-12">
-        <p className="text-blue-500 font-medium mb-4">About Cosmovoid</p>
+        <p className="text-[var(--lilac)] font-medium mb-4">About Cosmovoid</p>
         <h1 className="text-4xl sm:text-5xl text-white font-bold tracking-tight mb-8">
-          A quiet place to watch the universe.
+          A quiet place to watch <em>the universe.</em>
         </h1>
         <div className="text-zinc-400 space-y-5 text-sm sm:text-base leading-relaxed">
           <p>
@@ -94,10 +92,10 @@ const About = () => {
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-10 gap-y-12">
           {pillars.map((pillar) => (
             <article key={pillar.title} className="group">
-              <div className="text-blue-500 mb-5 transition-colors group-hover:text-blue-400">
+              <div className="text-[var(--lilac)] mb-5 transition-colors group-hover:text-blue-400">
                 <pillar.Icon className="size-6" />
               </div>
-              <p className="text-blue-500 font-medium text-xs mb-3">
+              <p className="text-[var(--lilac)] font-medium text-xs mb-3">
                 {pillar.label}
               </p>
               <h3 className="text-white text-lg font-bold mb-3">

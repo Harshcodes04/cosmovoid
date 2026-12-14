@@ -102,7 +102,6 @@ exports.getAstronomyToken = (req, res) => {
   res.json({ token: authString });
 };
 
-exports.getSkyEvents = (req, res) => {
-  const data = skyEventsService.getSkyEvents();
-  res.json(data);
-};
+exports.getSkyEvents = asyncHandler(async (req, res) => {
+  res.json(await skyEventsService.getSkyEvents());
+});

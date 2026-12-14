@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { LuArrowDown, LuArrowLeft, LuArrowRight, LuImages, LuPause, LuPlay } from "react-icons/lu";
 import { useAuth } from "../context/useAuth";
 import SpaceScene from "../components/SpaceScene";
 import Directory from "../components/Directory";
 import Observations from "../components/Observations";
+import SkyCalendar from "../sky/SkyCalendar";
 import "./home.css";
+
+const Moon = lazy(() => import("../sky/Moon"));
+const LightTime = lazy(() => import("../sky/LightTime"));
 
 const scenes = [
   { id: "black-hole", title: "Sagittarius A*", type: "Supermassive black hole" },
@@ -73,7 +77,10 @@ export default function Home() {
         </div>
       </section>
       <Directory compact />
+      <Suspense fallback={<div className="min-h-96" />}><Moon /></Suspense>
+      <SkyCalendar compact />
       <Observations user={user} />
+      <Suspense fallback={<div className="min-h-96" />}><LightTime /></Suspense>
     </main>
   );
 }

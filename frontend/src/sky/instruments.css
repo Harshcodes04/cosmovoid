@@ -1,0 +1,69 @@
+.lunar {
+  background: radial-gradient(ellipse at 27% 48%, #28233c 0, #100f1c 32%, transparent 66%), #090912;
+  border-block: var(--hairline);
+}
+.moon-inner { display: grid; grid-template-columns: 48% 1fr; align-items: center; gap: 4%; padding-block: clamp(66px, 7vw, 130px); }
+.lunar figure { display: grid; place-items: center; gap: 32px; }
+.lunar canvas { border-radius: 50%; width: min(75%, 375px); box-shadow: 0 0 65px #afa2ff1a, 0 0 0 1px #d8d2ff17; background: #10101a; }
+.lunar figcaption { font-size: 11px; color: #a7a6bd; }
+.lunar figcaption a:hover { color: white; text-decoration: underline; }
+.lunar h2, .light-time h2 { font-size: clamp(38px, 4.2vw, 80px); font-weight: 480; line-height: 1.12; letter-spacing: -.055em; margin: 16px 0; }
+.moon-time, .light-time h2 + p { color: var(--muted); font-size: 16px; line-height: 1.7; }
+.lunar dl { display: flex; gap: 12%; margin-block: 36px; }
+.lunar dt, .trip p { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+.lunar dd { font-size: clamp(19px, 2vw, 32px); font-weight: 500; letter-spacing: -.035em; }
+.moon-controls { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+.moon-controls button { height: 43px; }
+.moon-controls button:disabled { opacity: .54; }
+.moon-controls button:has(svg) { padding: 0; width: 43px; justify-content: center; font-size: 18px; }
+.moon-controls input { height: 43px; max-width: 158px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.light-time { border-top: var(--hairline); padding-block: clamp(62px, 7vw, 132px); }
+.planet-picker { display: grid; grid-template-columns: repeat(9, 1fr); margin: 48px 0; gap: 8px; }
+.planet-picker button { display: grid; justify-items: center; gap: 23px; font-size: 14px; text-align: center; padding: 23px 0; color: var(--muted); border: 1px solid transparent; border-radius: 18px; transition: background .25s; }
+.planet-picker [aria-pressed=true] { background: #b59fff0c; border-color: #c9baff70; color: white; }
+.globe {
+  width: clamp(35px, 4.6vw, 90px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+  background: #c3c5d1;
+  box-shadow: inset -.9em -.65em 1.4em #030308eb, inset .15em .18em .35em #ffffff60;
+  transition: transform .3s;
+}
+.planet-picker button:hover .globe { transform: translateY(-5px); }
+.globe.moon { background: #cacbce url("/space/moon.jpg") center / 230%; }
+.globe.sun { background: radial-gradient(circle at 30% 30%, #fff2b2, #fca347 66%, #ff8744); box-shadow: 0 0 25px #ed8d443b; }
+.globe.mercury { background: #948882; }
+.globe.venus { background: repeating-linear-gradient(-30deg, #e3c497, #b4905c 14%, #f6daaf 22%); }
+.globe.mars { background: radial-gradient(ellipse at 15% 58%, #7f3d30, transparent 38%), linear-gradient(#f0d6b4, #c56a46 16%, #b75d41); }
+.globe.jupiter { background: repeating-linear-gradient(6deg, #bf957d, #f3d2b7 9%, #bc7854 11%, #bf957d 16%); }
+.globe.saturn { background: repeating-linear-gradient(-20deg,#d5b583, #f3dbaf 12%, #d5b583 20%); }
+.globe.saturn::after { content: ""; position: absolute; inset: 31% -32%; border: 4px solid #f8dcb1c2; border-radius: 50%; transform: rotate(-20deg); clip-path: polygon(0 0,19% 0,19% 48%,81% 48%,81% 0,100% 0,100% 100%,0 100%); }
+.globe.uranus { background: #85cfd3; }
+.globe.neptune { background: linear-gradient(16deg,#254595,#789dec); }
+.trip { display: flex; gap: 5%; align-items: center; justify-content: space-between; }
+.trip > div:last-child { text-align: right; }
+.trip strong { font-size: clamp(22px, 2.5vw, 42px); font-weight: 480; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.light-path { flex: 1; height: 1px; background: linear-gradient(90deg, #736790, #cfbdf9); }
+.light-path span { display: block; width: 7px; height: 7px; margin-top: -3px; position: relative; left: 100%; background: white; border-radius: 50%; box-shadow: 0 0 14px 4px #b899ff96; animation: transmit 1.5s ease-in-out; }
+@keyframes transmit { from { left: 0; } to { left: 100%; } }
+@media (max-width: 880px) {
+  .moon-inner { grid-template-columns: 41% 1fr; }
+  .lunar canvas { width: 92%; }
+  .planet-picker button { font-size: 12px; }
+}
+@media (max-width: 740px) {
+  .moon-inner { grid-template-columns: 1fr; gap: 35px; }
+  .lunar canvas { width: min(65%, 265px); }
+  .lunar figure { gap: 20px; }
+  .lunar dl { margin-block: 22px; }
+  .moon-controls { gap: 6px; }
+  .moon-controls button, .moon-controls input { padding-inline: 10px; }
+  .moon-controls button:has(svg) { width: 38px; height: 38px; }
+  .planet-picker { grid-template-columns: repeat(3, 1fr); margin: 28px 0; }
+  .planet-picker button { gap: 12px; padding: 16px 0; }
+  .globe { width: min(13vw, 62px); }
+  .trip { flex-direction: column; gap: 23px; }
+  .trip > div, .trip > div:last-child { width: 100%; text-align: left; }
+  .light-path { flex: auto; }
+}

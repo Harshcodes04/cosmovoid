@@ -1,0 +1,75 @@
+.sky { padding-bottom: clamp(54px, 6vw, 104px); }
+.sky-preview { padding-top: clamp(54px, 6vw, 104px); }
+.sky-full > p:not(.kicker, .sky-note) { max-width: 520px; }
+.sky-full .sky-tools { margin-top: 42px; }
+.sky-tools, .sky-filters, .sky-row, .sky-detail, .sky-actions, .sky-links, .sky-links a, .sky-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sky-tools, .sky-info { justify-content: space-between; }
+.sky-tools, .sky-filters, .sky-actions, .sky-links { flex-wrap: wrap; }
+.sky-filters button, .sky-tools select, .moon-controls button, .moon-controls input {
+  border: 1px solid #e6defc30;
+  border-radius: 99px;
+  padding: 10px 17px;
+  font-size: 13px;
+  font-weight: 560;
+  color: #d1d0e0;
+  background: #0e0d17bd;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .25s, color .25s;
+}
+.sky-tools select { border-radius: 12px; padding-right: 12px; }
+.sky-filters button:hover, .sky-icon:hover, .moon-controls button:hover { background: #272332; }
+.sky-filters [aria-pressed=true], .sky-filters [aria-pressed=true]:hover { background: var(--lilac); color: #0a0812; }
+.sky-info { padding-block: 29px 13px; color: #acabc0; font-size: 13px; border-bottom: var(--hairline); }
+.sky-note, .sky-empty { margin-top: 24px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+.sky-empty { padding: 40px 0; }
+.sky-note a, .sky-links a { color: var(--lilac); }
+.sky-note a:hover, .sky-links a:hover { text-decoration: underline; }
+.sky-row { border-bottom: var(--hairline); gap: 30px; }
+.sky-detail { text-align: left; gap: clamp(25px, 4vw, 76px); flex: 1; padding-block: 25px; }
+.sky-detail > svg { color: var(--lilac); font-size: 21px; flex-shrink: 0; transition: transform .2s; }
+.sky-detail:hover > svg { transform: translate(3px, -3px); }
+.sky-detail time { display: grid; text-align: center; width: 78px; flex-shrink: 0; gap: 4px; }
+.sky-detail time strong { font-size: 34px; font-weight: 480; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.sky-detail time span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+.sky-name { display: grid; gap: 4px; margin-right: auto; }
+.sky-name strong { font-size: clamp(19px, 1.75vw, 28px); line-height: 1.28; font-weight: 550; letter-spacing: -.03em; }
+.sky-name .kicker { font-size: 10px; }
+.sky-name > span:last-child, .sky-countdown { color: var(--muted); font-size: 13px; }
+.sky-countdown { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sky-icon { border: var(--hairline); border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; color: #c8c7d8; }
+.sky-icon[aria-pressed=true], .sky-detail:hover strong { color: var(--lilac); }
+.event-dialog { margin: auto; width: min(568px, 92vw); max-height: 88svh; padding: 0; background: #10101a; border: 1px solid #ffffff30; border-radius: 24px; color: white; }
+.event-dialog[open] { animation: appear .2s; }
+.event-dialog::backdrop { background: #030308b8; backdrop-filter: blur(10px); }
+.event-dialog > div { padding: clamp(23px, 4vw, 39px); }
+.close-event { float: right; margin: -8px -8px 4px 8px; }
+.event-dialog h2 { margin: 19px 0 9px; font-size: clamp(25px, 4vw, 36px); font-weight: 530; letter-spacing: -.04em; line-height: 1.14; }
+.event-dialog time { color: var(--lilac); font-size: 14px; }
+.event-dialog p:not(.kicker), .event-dialog dl { margin-top: 22px; font-size: 14px; color: #cecdde; line-height: 1.65; }
+.event-dialog dl > div { display: grid; grid-template-columns: 105px 1fr; gap: 15px; padding-block: 13px; border-top: var(--hairline); }
+.event-dialog dt { color: #a9a8c1; }
+.sky-links { gap: 20px; margin-block: 10px; font-size: 13px; }
+.sky-actions { margin-top: 24px; }
+.sky-actions .pill { padding: 13px 19px; font-size: 14px; gap: 9px; }
+@media (max-width: 700px) {
+  .sky .section-head { align-items: start; flex-direction: column; gap: 12px; }
+  .sky-filters { gap: 7px; }
+  .sky-filters button, .sky-tools select { font-size: 12px; padding: 9px 12px; }
+  .sky-row, .sky-detail { gap: 12px; }
+  .sky-detail { padding-block: 22px; }
+  .sky-detail time { width: 60px; }
+  .sky-detail time span { font-size: 10px; letter-spacing: .06em; }
+  .sky-detail time strong { font-size: 27px; }
+  .sky-name strong { font-size: 17px; }
+  .sky-name > span:last-child { font-size: 12px; }
+  .sky-countdown, .sky-detail > svg { display: none; }
+  .sky-icon { width: 39px; height: 39px; }
+  .event-dialog dl > div { grid-template-columns: 1fr; gap: 3px; }
+  .sky-actions .pill { width: 100%; }
+}

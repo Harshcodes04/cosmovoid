@@ -1,7 +1,7 @@
 import api from "./axios";
 
 export const getApod = () => api.get("/space/apod");
-export const getNews = () => api.get("/space/news");
+export const getNews = () => api.get("/space/news", { timeout: 15000 });
 export const getAsteroids = () => api.get("/space/asteroids");
 export const getLatestLaunch = () => api.get("/space/launches/latest");
 export const getUpcomingLaunches = () => api.get("/space/launches/upcoming");
@@ -24,7 +24,7 @@ export const getAstronautById = (id) => api.get(`/space/astronauts/${id}`);
 export const searchNasaMedia = (query, mediaType = "image", page = 1) =>
   api.get("/space/media/search", { params: { query, mediaType, page } });
 
-export const getSkyEvents = () => api.get("/space/events/sky");
+export const getSkyEvents = () => api.get("/space/events/sky", { timeout: 3500 });
 
 export const sendOtp       = (email, username)      => api.post("/auth/send-otp",       { email, username });
 export const verifyOtp     = (email, otp)           => api.post("/auth/verify-otp",      { email, otp });

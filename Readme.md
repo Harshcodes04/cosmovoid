@@ -129,7 +129,9 @@ Your personalized, dark-themed command deck. Get a bird's-eye view of all live f
 
 ### 📅 Cosmic Events Tracker
 
-Never miss a meteor shower again. A curated, interactive calendar of upcoming astronomical phenomena, including eclipses, planetary oppositions, solstices, and meteor showers.
+Filter by year or event type, save events in this browser and export individual peaks to an iCalendar file. The homepage also has a Moon phase planner and a light-travel calculator.
+
+The server calculates events for the current UTC year and the next two using [Astronomy Engine](https://github.com/cosinekitty/astronomy). The browser can run the same calculation if the API is unavailable. Meteor peaks are estimates based on annual stream longitudes from the [IMO catalogue](https://www.imo.net/files/meteor-shower/cal2026.pdf#page=25). The calendar shows local times for global peaks. Eclipse visibility depends on location.
 
 ### 🔐 Robust Account Security
 
@@ -316,6 +318,10 @@ npm run dev
 # Frontend runs on http://localhost:5173 by default
 ```
 
+To preview the public pages without MongoDB, run `npm run dev:public` in `backend` in place of the full server. It listens on 127.0.0.1 port 5500. Account and journal operations require the full server. External feeds still depend on their providers and rate limits.
+
+Keep `shared/sky.mjs` alongside the frontend and backend directories for the Vite build and server deployment. Run `npm test` in each directory to check event generation, the browser fallback and calendar export.
+
 <br/>
 
 ---
@@ -366,7 +372,7 @@ npm run dev
 | `GET`  | `/rockets/:id`              | Rocket detail             |
 | `GET`  | `/events/earth`             | NASA EONET events         |
 | `GET`  | `/events/astronomy`         | External astronomy events |
-| `GET`  | `/events/sky`               | Local curated sky events  |
+| `GET`  | `/events/sky`               | Calculated sky events     |
 | `GET`  | `/astronomy/token`          | Get astronomy API token   |
 | `GET`  | `/media/search`             | Search NASA Image Library |
 

@@ -1,0 +1,8 @@
+import { LuOrbit, LuSatellite, LuTelescope, LuEclipse } from "react-icons/lu";
+
+export const tools = [
+  { path: "/solar-system", name: "Solar system", icon: LuOrbit, title: "Solar", accent: "system", hint: "Explore planetary orbits in 3D" },
+  { path: "/iss", name: "ISS tracker", icon: LuSatellite, title: "ISS", accent: "tracker", hint: "Follow the space station around Earth" },
+  { path: "/stargazing", name: "Stargazing", icon: LuTelescope, title: "Night", accent: "sky", hint: "Plan an evening under the stars" },
+  { path: "/black-hole", name: "Black hole", icon: LuEclipse, title: "Black", accent: "hole", hint: "Bend light around a black hole" },
+];

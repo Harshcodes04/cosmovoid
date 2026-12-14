@@ -26,6 +26,7 @@ spaceRouter.get("/news", spaceController.getSpaceNews);
 spaceRouter.get("/events/earth", spaceController.getEarthEvents);
 spaceRouter.get("/events/astronomy", spaceController.getAstronomyEvents);
 spaceRouter.get("/events/sky", spaceController.getSkyEvents);
+spaceRouter.get("/iss", spaceController.getStationOrbit);
 spaceRouter.get("/astronomy/token", spaceController.getAstronomyToken);
 spaceRouter.get("/media/search", spaceController.searchNasaMedia);
 

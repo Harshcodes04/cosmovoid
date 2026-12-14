@@ -11,6 +11,7 @@ const routes = {
   "/news": space.getSpaceNews,
   "/asteroids": space.getAsteroids,
   "/events/sky": space.getSkyEvents,
+  "/iss": space.getStationOrbit,
   "/media/search": space.searchNasaMedia,
   "/global/launches/upcoming": space.getGlobalUpcomingLaunches,
   "/global/launches/previous": space.getGlobalPreviousLaunches,

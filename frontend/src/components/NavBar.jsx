@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { LuArrowUpRight, LuChevronDown, LuMenu, LuX } from "react-icons/lu";
 import { useAuth } from "../context/useAuth";
 import { sections } from "../sections";
+import { tools } from "../lab/tools";
 import Brand from "./Brand";
 
 export default function Navbar() {
@@ -64,12 +65,13 @@ export default function Navbar() {
           <NavLink to="/">Home</NavLink>
           <div className="menu-anchor">
             <button aria-expanded={panel === "explore"} onClick={() => toggle("explore")}
-              className={["/explore", "/launches", "/rockets", "/crew", "/asteroids", "/events"].includes("/" + pathname.split("/")[1]) ? "active" : ""}>
+              className={["/explore", "/launches", "/rockets", "/crew", "/asteroids", "/events", ...tools.map(t => t.path)].includes("/" + pathname.split("/")[1]) ? "active" : ""}>
               Explore <LuChevronDown size={14} />
             </button>
             {panel === "explore" && (
               <div className="pop-menu">
-                {sections.slice(0, 7).map(({ to, label, icon }) => (
+                {tools.map(({path, name, icon}) => <NavLink key={path} to={path}>{createElement(icon,{size:17})}{name}</NavLink>)}
+                {sections.slice(0, 6).filter(s => s.to !== "/gallery").map(({ to, label, icon }) => (
                   <NavLink key={to} to={to}>{createElement(icon, { size: 17 })}{label}</NavLink>
                 ))}
                 <Link className="menu-more" to="/explore">All sections <LuArrowUpRight /></Link>
@@ -106,6 +108,7 @@ export default function Navbar() {
           <div className="pop-menu mobile-pop">
             <NavLink to="/">Home</NavLink>
             <NavLink to="/explore">Explore all</NavLink>
+            {tools.map(({path, name, icon}) => <NavLink key={path} to={path}>{createElement(icon)}{name}</NavLink>)}
             {sections.slice(0, 8).map(({ to, label, icon }) => (
               <NavLink key={to} to={to}>{createElement(icon)}{label}</NavLink>
             ))}

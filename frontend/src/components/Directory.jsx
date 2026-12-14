@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { Link } from "react-router-dom";
 import { LuArrowRight, LuArrowUpRight } from "react-icons/lu";
 import { sections } from "../sections";
+import { LabLinks } from "../lab/Lab";
 
 export default function Directory({ compact = false }) {
   return (
@@ -27,6 +28,7 @@ export default function Directory({ compact = false }) {
           </Link>
         ))}
       </div>
+      <LabLinks />
       {!compact && (
         <div className="directory-list">
           {sections.slice(4).map(({ to, label, description, icon }) => (

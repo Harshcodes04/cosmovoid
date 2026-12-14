@@ -133,6 +133,21 @@ Filter by year or event type, save events in this browser and export individual 
 
 The server calculates events for the current UTC year and the next two using [Astronomy Engine](https://github.com/cosinekitty/astronomy). The browser can run the same calculation if the API is unavailable. Meteor peaks are estimates based on annual stream longitudes from the [IMO catalogue](https://www.imo.net/files/meteor-shower/cal2026.pdf#page=25). The calendar shows local times for global peaks. Eclipse visibility depends on location.
 
+### Interactive tools
+
+Open the tools from Discover on the homepage or the Explore menu.
+
+| Route | What it shows |
+| --- | --- |
+| `/solar-system` | Eight planets in 3D with orbit controls and accelerated time. Distances are compressed and bodies enlarged for legibility. |
+| `/iss` | An SGP4 ground track using [Where the ISS at?](https://wheretheiss.at/w/developer) or [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php) elements. Position estimates use the device clock. The app flags elements older than 48 hours and hides positions after 72 hours. |
+| `/stargazing` | An overhead sky map and darkness estimate for the next 24 hours. Cities use local time. Manual coordinates and optional browser location use device time. The calculation runs locally and excludes weather and light pollution. |
+| `/black-hole` | Numerical light paths around a non-rotating black hole. Offsets are in Schwarzschild radii. Motion illustrates direction only. |
+
+The eight planet maps in `frontend/public/space` are from [Solar System Scope](https://www.solarsystemscope.com/textures/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The renderer projects and shades them. The Moon map comes from [NASA SVS / LROC](https://svs.gsfc.nasa.gov/4720/).
+
+`frontend/src/lab/stars.json` is a separate data asset adapted from [David Nash's HYG v4.0](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This filtered catalogue remains under the same licence. Rows contain right ascension in hours, declination in degrees, magnitude and proper name. Values are rounded to four decimal places for stars of magnitude 5.1 or brighter, excluding the Sun.
+
 ### 🔐 Robust Account Security
 
 Your data is locked down. The platform features fully secure JWT-based accounts with `HttpOnly` cookie storage, OTP-based password resets, safe profile management, and strict API rate-limiting to prevent abuse.
@@ -373,6 +388,7 @@ Keep `shared/sky.mjs` alongside the frontend and backend directories for the Vit
 | `GET`  | `/events/earth`             | NASA EONET events         |
 | `GET`  | `/events/astronomy`         | External astronomy events |
 | `GET`  | `/events/sky`               | Calculated sky events     |
+| `GET`  | `/iss`                      | Cached ISS orbital elements |
 | `GET`  | `/astronomy/token`          | Get astronomy API token   |
 | `GET`  | `/media/search`             | Search NASA Image Library |
 

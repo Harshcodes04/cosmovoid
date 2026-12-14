@@ -5,6 +5,11 @@ const newsservice = require("../services/news.service");
 const asyncHandler = require("../utils/asyncHandler");
 const astronomyService = require("../services/astronomy.service");
 const skyEventsService = require("../services/skyEvents.service");
+const station = require("../services/station.service");
+
+exports.getStationOrbit = asyncHandler(async (req, res) => {
+  res.json(await station.getOrbit());
+});
 
 
 exports.getApod = asyncHandler(async (req, res, next) => {

@@ -25,6 +25,8 @@ import About from "../pages/About";
 import Contact from "../pages/Contact";
 import Terms from "../pages/Terms";
 import NotFound from "../pages/NotFound";
+import Lab from "../lab/Lab";
+import { tools } from "../lab/tools";
 import ForgotPassword from "../pages/ForgotPassword";
 import Profile from "../pages/Profile";
 
@@ -45,6 +47,7 @@ const AppRouter = () => {
       <Route path="/asteroids" element={<Asteroids />} />
       <Route path="/news" element={<News />} />
       <Route path="/events" element={<Events />} />
+      {tools.map(tool => <Route key={tool.path} path={tool.path} element={<Lab tool={tool} />} />)}
 
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/about" element={<About />} />

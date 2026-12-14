@@ -1,0 +1,16 @@
+.night-controls, .night-weather, .night-reset { display:flex; align-items:center; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:13px; }
+.night-controls { margin:0 0 20px; }
+.night-controls .lab-split { display:flex; flex-wrap:wrap; align-items:end; }
+.night-controls input { width:120px; }
+.night-controls p:last-child { margin-left:auto; }
+.lab h2.night-time { font-size:44px; margin-top:5px; font-variant-numeric:tabular-nums; }
+.night-time small { font-size:16px; letter-spacing:0; color:var(--muted); }
+.night-weather { color:var(--lilac); gap:8px; }
+.night-weather svg { font-size:20px; }
+.night-bars { height:39px; display:flex; align-items:end; margin:4px 0 8px; }
+.lab .night-bars button { flex:1; height:100%; min-height:0; min-width:0; padding:0 1px; background:none; border:0; align-items:end; }
+.night-bars i { background:#8578bb77; width:100%; border-radius:3px; }
+.night-bars button:is([aria-pressed=true],:hover) i { background:var(--lilac); }
+.night-reset { justify-content:space-between; gap:3px; }
+.lab .night-reset button { font-size:11px; min-height:30px; padding:4px 10px; }
+@media(max-width:900px) { .night-controls p:last-child { margin-left:0; } }

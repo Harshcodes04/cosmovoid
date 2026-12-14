@@ -13,7 +13,7 @@ export const day = 86400000;
 export function advanceSolar(clock, seconds, speed, rotate) {
   return {
     time: clock.time + seconds * speed * day,
-    spin: clock.spin + seconds,
+    spin: clock.spin + seconds * Math.sign(speed),
     yaw: (clock.yaw + (rotate ? seconds * 5 : 0)) % 360,
   };
 }

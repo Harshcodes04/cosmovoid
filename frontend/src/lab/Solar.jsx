@@ -1,3 +1,6 @@
+import { TimeControls, PastPositions } from "./TimeControls";
+import { firstDay, lastDay, isoDay } from "./timeTravel";
+import { portrait } from "./portrait";
 import { useMemo, useRef, useState } from "react";
 import { LuMinus, LuPlus, LuPause, LuPlay, LuRotateCcw } from "react-icons/lu";
 import { GeoVector, KM_PER_AU } from "astronomy-engine";
@@ -11,49 +14,41 @@ import { useMaps } from "./useMaps";
 const names = planets.map(p => p[0]);
 const defaultTilt = () => matchMedia("(max-width: 620px)").matches ? 57 : 39;
 const fmt = new Intl.DateTimeFormat("en-GB",{ year:"numeric", month:"short", day:"numeric", timeZone:"UTC" });
-function portrait(ctx, image, x, y, radius, index) {
-  const rings = front => {
-    for (let i = 0; i < 13; i++) {
-      const a = (1.3 + i * .068) * radius;
-      ctx.strokeStyle = i === 8 ? "#261e25" : i < 4 ? "#ddcca26e" : "#e6d5b8ad";
-      ctx.lineWidth = radius * .052;
-      ctx.beginPath();
-      ctx.ellipse(x,y,a,a*.25,-.34, front ? 0 : Math.PI, front ? Math.PI : tau);
-      ctx.stroke();
-    }
-  };
-  if (index === 5) rings(false);
-  if (image) ctx.drawImage(image, x-radius, y-radius, radius*2, radius*2);
-  else disk(ctx,x,y,radius,planets[index][2]);
-  if (index === 5) rings(true);
-}
-
 const makeImage = (name, map) => spinningPlanet(name, map, 184);
 
-export default function Solar() {
+export default function Solar({historyMode = false}) {
   const [selected, select] = useState(2);
-  const [start] = useState(Date.now);
+  const [start] = useState(()=>historyMode ? Date.parse(isoDay(Date.now())) : Date.now());
+  const [epoch, setEpoch] = useState(start);
+  const [reverse, setReverse] = useState(false);
+  const present = useMemo(()=>historyMode ? names.map(n=>planetPoint(n,start).distance) : [],[historyMode,start]);
   const clock = useRef({ time: start, spin: 0, yaw: 25 });
   const [time, setTime] = useState(start);
-  const [speed, setSpeed] = useState(12);
-  const [play, setPlay] = useState(motionAllowed);
-  const [rotate, setRotate] = useState(true);
+  const [speed, setSpeed] = useState(historyMode ? 3 : 12);
+  const [play, setPlay] = useState(()=>!historyMode && motionAllowed());
+  const [rotate, setRotate] = useState(!historyMode);
   const [bearing, setBearing] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [tilt, setTilt] = useState(defaultTilt);
   const [focus, setFocus] = useState(false);
   const targets = useRef([]);
   const preview = useRef(null);
-  const paths = useMemo(() => orbitPaths(start), [start]);
+  const paths = useMemo(() => orbitPaths(epoch), [epoch]);
   const surfaces = useMaps(names,512,makeImage);
   const [name, period] = planets[selected];
-  const sunDistance = planetPoint(name,time).distance;
+  const sunDistance = historyMode ? null : planetPoint(name,time).distance;
 
   function draw(ctx,w,h,dt) {
     if (dt) {
-      clock.current = advanceSolar(clock.current,dt,speed,rotate);
+      clock.current = advanceSolar(clock.current,dt,reverse ? -speed : speed,rotate);
+      if (historyMode && (clock.current.time < firstDay || clock.current.time > lastDay)) {
+        clock.current.time = clamp(clock.current.time,firstDay,lastDay);
+        setTime(clock.current.time);
+        setPlay(false);
+      }
+      if (historyMode && Math.abs(clock.current.time-epoch)>365*day*3) setEpoch(clock.current.time);
       // Keep text updates independent of the display refresh rate.
-      if (clock.current.time - time >= speed * day / 8) setTime(clock.current.time);
+      if (Math.abs(clock.current.time - time) >= speed * day / 8) setTime(clock.current.time);
     }
     const {time: instant, spin} = clock.current;
     const yaw = clock.current.yaw + bearing;
@@ -81,11 +76,15 @@ export default function Solar() {
       ctx.closePath();
       ctx.stroke();
       // Tint the recent segment of each orbit, fading toward its trailing edge.
-      const turns = (instant-start)/(day*planets[i][1]);
+      const turns = (instant-epoch)/(day*planets[i][1]);
       const head = (turns-Math.floor(turns))*path.length;
       const steps = i===selected ? 12 : 7;
       const current = positions[i];
-      const tail = camera(path[(Math.floor(head)+path.length-steps)%path.length],yaw,tilt);
+      const trailPoint = k => {
+        const index = reverse ? Math.ceil(head)+k : Math.floor(head)-k;
+        return camera(path[(index+path.length)%path.length],yaw,tilt);
+      };
+      const tail = trailPoint(steps);
       const gradient = ctx.createLinearGradient(cx+tail.x*unit,cy+tail.y*unit,cx+current.x*unit,cy+current.y*unit);
       gradient.addColorStop(0, "transparent");
       gradient.addColorStop(1, planets[i][2]);
@@ -94,7 +93,7 @@ export default function Solar() {
       ctx.beginPath();
       ctx.moveTo(cx+current.x*unit,cy+current.y*unit);
       for (let k=0; k<=steps; k++) {
-        const v = camera(path[(Math.floor(head)+path.length-k)%path.length],yaw,tilt);
+        const v = trailPoint(k);
         ctx.lineTo(cx+v.x*unit,cy+v.y*unit);
       }
       ctx.stroke();
@@ -139,7 +138,16 @@ export default function Solar() {
     setTime(clock.current.time);
     setPlay(value => !value);
   }
+  function jump(next) {
+    const time = clamp(next,firstDay,lastDay);
+    clock.current.time=time;
+    setTime(time);
+    setPlay(false);
+    // Re-sample the orbital tracks near the selected year after large jumps.
+    if (Math.abs(time-epoch)>365*day*3) setEpoch(time);
+  }
   function today() {
+    if (historyMode) return jump(Date.parse(isoDay(Date.now())));
     const now = Date.now();
     clock.current.time = now;
     setTime(now);
@@ -149,7 +157,7 @@ export default function Solar() {
     setBearing(0);
     setZoom(1);
     setTilt(defaultTilt());
-    setRotate(true);
+    setRotate(!historyMode);
     setFocus(false);
   }
   function drag(dx,dy) {
@@ -182,7 +190,8 @@ export default function Solar() {
           </div>
         </div>
       </div>
-      <aside className="lab-panel">
+      <aside className={historyMode?"lab-panel time-panel":"lab-panel"}>
+        {historyMode && <TimeControls time={time} jump={jump} reverse={reverse} setReverse={setReverse} pause={()=>setPlay(false)}/>}
         <div className="lab-planet"><canvas aria-hidden="true" ref={preview} width="200" height="200" style={{width:88}} /><div><p className="kicker">Planet 0{selected+1}</p><h2>{name}</h2></div></div>
         <div className="lab-split">
           <select aria-label="Planet" value={selected} onChange={e=>select(+e.target.value)}>
@@ -190,15 +199,16 @@ export default function Solar() {
           </select>
           <button aria-pressed={focus} onClick={()=>{setFocus(!focus);setZoom(focus ? 1 : 2.4);}}>{focus?"Sun view":"Follow planet"}</button>
         </div>
-        <Metrics items={[["From Sun",sunDistance.toFixed(2)+" AU"],["Orbit",period.toLocaleString("en-US")+" days"],
+        {!historyMode && <Metrics items={[["From Sun",sunDistance.toFixed(2)+" AU"],["Orbit",period.toLocaleString("en-US")+" days"],
           ["From Earth",name === "Earth" ? "Home" : (GeoVector(name,new Date(time),false).Length()*KM_PER_AU/1e6).toFixed(1)+"M km"],
-          ["Zoom",zoom.toFixed(2)+"×"]]}/>
-        <Slider label="Orbit tilt" display={Math.round(tilt)+"°"} min={5} max={90} value={tilt} change={setTilt}/>
+          ["Zoom",zoom.toFixed(2)+"×"]]}/>}
+        {!historyMode && <Slider label="Orbit tilt" display={Math.round(tilt)+"°"} min={5} max={90} value={tilt} change={setTilt}/>}
         <Slider label="Time speed" display={speed+(speed===1?" day / sec":" days / sec")} min={1} max={100} value={speed} change={setSpeed}/>
         <div className="lab-actions"><button className="action solar-panel-play" onClick={togglePlay}>{play?<LuPause/>:<LuPlay/>}{play?"Pause":"Play"}</button>
           <button aria-pressed={rotate} onClick={()=>setRotate(v=>!v)}>Auto-rotate</button></div>
       </aside>
     </div>
     <div className="lab-caption"><span>Positions from Astronomy Engine. Distances are compressed and planet sizes exaggerated. Surface rotation and orbit trails are illustrative.</span><span><Credit/></span></div>
+    {historyMode && <PastPositions time={time} selected={selected} select={select} today={present}/>}
   </>;
 }

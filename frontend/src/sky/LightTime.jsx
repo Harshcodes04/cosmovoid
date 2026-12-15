@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GeoVector, C_AUDAY, KM_PER_AU } from "astronomy-engine";
+import { readMap, spinningPlanet } from "../lab/drawing";
+import { useFrame } from "../lab/useFrame";
 import "./instruments.css";
 
 const bodies = ["Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"];
@@ -11,7 +13,40 @@ function duration(seconds) {
   return (hours ? hours + " h " : "") + Math.floor(s / 60) % 60 + " min " + s % 60 + " s";
 }
 
-export default function LightTime() {
+// Delay the texture fetch until the picker scrolls into view.
+function SpinningPlanet({ name, playing }) {
+  const ref = useRef(null);
+  const spin = useRef(null);
+  const elapsed = useRef(0);
+  useEffect(() => {
+    const canvas = ref.current;
+    const image = new Image();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      image.onload = () => {
+        spin.current = spinningPlanet(name, readMap(image,512),128);
+        canvas.getContext("2d").drawImage(spin.current(elapsed.current),0,0);
+      };
+      image.src = "/space/" + name.toLowerCase() + ".jpg";
+    });
+    observer.observe(canvas);
+    return () => {
+      observer.disconnect();
+      image.onload = null;
+    };
+  },[name]);
+  useFrame(ref, playing, dt => {
+    if (!spin.current) return;
+    elapsed.current += dt;
+    const ctx = ref.current.getContext("2d");
+    ctx.clearRect(0,0,128,128);
+    ctx.drawImage(spin.current(elapsed.current),0,0);
+  }, 20);
+  return <canvas width="128" height="128" ref={ref}/>;
+}
+
+export default function LightTime({ playing }) {
   const [body, setBody] = useState("Saturn");
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -28,7 +63,9 @@ export default function LightTime() {
       <div className="planet-picker" role="group" aria-label="Light travel from">
         {bodies.map(name => (
           <button key={name} aria-pressed={body === name} onClick={() => setBody(name)}>
-            <span className={"globe " + name.toLowerCase()} />{name}
+            <span aria-hidden="true" className={"globe " + name.toLowerCase()}>
+              {name!=="Moon" && name!=="Sun" && <SpinningPlanet name={name} playing={playing}/>}
+            </span>{name}
           </button>
         ))}
       </div>
@@ -43,6 +80,7 @@ export default function LightTime() {
           <strong>{km.toLocaleString("en-US")} km</strong>
         </div>
       </div>
+      <small className="map-source">Planet maps adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
     </section>
   );
 }

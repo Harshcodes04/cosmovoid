@@ -56,20 +56,14 @@ const MediaCarousel = ({ images = [], videos = [], name = "" }) => {
     setPlaying(false);
   }, [items.length]);
 
-  if (!items.length) {
-    return (
-      <div className="flex h-[420px] items-center justify-center rounded-3xl border border-white/10 bg-zinc-950/60 text-zinc-600">
-        No media available
-      </div>
-    );
-  }
-
+  if (!items.length || (items.length === 1 && failed[current])) return null;
   const item = items[current];
 
   return (
     <div className="relative h-[420px] overflow-hidden rounded-3xl border border-white/10 bg-zinc-950">
       {item.type === "image" ? (
         <>
+          {failed[current] && <p className="grid h-full place-items-center text-zinc-400">Photo unavailable</p>}
           {!loaded[current] && !failed[current] && (
             <div className="absolute inset-0 animate-pulse bg-[linear-gradient(135deg,rgba(8,12,24,1)_0%,rgba(30,36,70,0.95)_52%,rgba(6,8,18,1)_100%)]" />
           )}
@@ -253,12 +247,18 @@ const RocketDetails = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
     const load = async () => {
       setLoading(true);
       setError("");
       try {
         const res = await getRocketById(id);
+        if (signal.aborted) return;
         setRocket(res.data);
+        setVideos([]);
+        setLoading(false);
+        if (id.startsWith("ll-")) return;
 
         // Fetch past launches for this rocket to extract YouTube video IDs
         try {
@@ -272,6 +272,7 @@ const RocketDetails = () => {
                 limit: 8,
               },
             },
+            { signal, timeout: 5000 },
           );
           const docs = launchRes.data?.docs || [];
           const extracted = docs
@@ -281,19 +282,20 @@ const RocketDetails = () => {
               title: l.name,
               thumb: `https://img.youtube.com/vi/${l.links.youtube_id}/hqdefault.jpg`,
             }));
-          setVideos(extracted);
+          if (!signal.aborted) setVideos(extracted);
         } catch {
           // videos are optional — silently ignore failures
         }
       } catch (err) {
+        if (signal.aborted) return;
+        setLoading(false);
         setError(
           err?.response?.data?.error || "Could not load rocket details.",
         );
-      } finally {
-        setLoading(false);
       }
     };
     load();
+    return () => controller.abort();
   }, [id]);
 
   if (loading)
@@ -403,10 +405,19 @@ const RocketDetails = () => {
 
         {/* hero media carousel — images + launch videos */}
         <MediaCarousel
+          key={rocket.id}
           images={rocket.flickr_images || []}
           videos={videos}
           name={rocket.name}
         />
+
+        {rocket.source && (
+          <p className="mt-3 text-xs text-zinc-400">
+            <a href="https://thespacedevs.com/llapi" className="underline" target="_blank" rel="noreferrer">The Space Devs · {rocket.source}</a>
+            {rocket.image_credit && <> · Photo by {rocket.image_credit}{" "}</>}
+            {rocket.image_license && <a href={rocket.image_license_url} className="underline" target="_blank" rel="noreferrer">{rocket.image_license}</a>}
+          </p>
+        )}
 
         {/* description */}
         {rocket.description && (
@@ -455,13 +466,21 @@ const RocketDetails = () => {
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_380px]">
           {/* left: engine + stage specs */}
           <div className="space-y-6">
+            {rocket.successful_launches != null && (
+              <div className="rounded-3xl border border-white/10 bg-zinc-950/60 p-6 backdrop-blur-xl">
+                <h2 className="mb-5 text-lg font-semibold text-white">Flight history</h2>
+                <SpecRow label="First flight" value={rocket.first_flight || "Unknown"} />
+                <SpecRow label="Successful launches" value={fmt(rocket.successful_launches)} />
+                <SpecRow label="Failed launches" value={fmt(rocket.failed_launches)} />
+              </div>
+            )}
             {/* engine specs */}
             {rocket.engines && (
               <div className="rounded-3xl border border-white/10 bg-zinc-950/60 p-6 backdrop-blur-xl">
                 <h2 className="mb-5 text-lg font-semibold text-white">
                   Engine Specifications
                 </h2>
-                <div className="grid grid-cols-2 gap-x-8">
+                <div className="grid sm:grid-cols-2 gap-x-8">
                   <SpecRow
                     label="Engine type"
                     value={`${rocket.engines.type ?? "—"} ${rocket.engines.version ?? ""}`.trim()}
@@ -520,7 +539,7 @@ const RocketDetails = () => {
                 <h2 className="mb-5 text-lg font-semibold text-white">
                   First Stage
                 </h2>
-                <div className="grid grid-cols-2 gap-x-8">
+                <div className="grid sm:grid-cols-2 gap-x-8">
                   <SpecRow
                     label="Reusable"
                     value={fmtBool(rocket.first_stage.reusable)}
@@ -567,7 +586,7 @@ const RocketDetails = () => {
                 <h2 className="mb-5 text-lg font-semibold text-white">
                   Second Stage
                 </h2>
-                <div className="grid grid-cols-2 gap-x-8">
+                <div className="grid sm:grid-cols-2 gap-x-8">
                   <SpecRow
                     label="Reusable"
                     value={fmtBool(rocket.second_stage.reusable)}
@@ -654,7 +673,7 @@ const RocketDetails = () => {
             )}
 
             {/* cost & booster */}
-            <div className="rounded-3xl border border-white/10 bg-zinc-950/60 p-6 backdrop-blur-xl">
+            {(!rocket.source || rocket.cost_per_launch > 0) && <div className="rounded-3xl border border-white/10 bg-zinc-950/60 p-6 backdrop-blur-xl">
               <h2 className="mb-5 text-lg font-semibold text-white">
                 Mission Economics
               </h2>
@@ -666,7 +685,7 @@ const RocketDetails = () => {
                     : "—"
                 }
               />
-              <SpecRow label="Boosters" value={fmt(rocket.boosters)} />
+              {rocket.boosters != null && <SpecRow label="Boosters" value={fmt(rocket.boosters)} />}
               <SpecRow label="Stages" value={fmt(rocket.stages)} />
               {leoPayload && (
                 <SpecRow
@@ -680,7 +699,7 @@ const RocketDetails = () => {
                   value={fmt(gtoPayload.kg, " kg")}
                 />
               )}
-            </div>
+            </div>}
 
             {/* thumbnail strip */}
             {(rocket.flickr_images?.length ?? 0) > 1 && (

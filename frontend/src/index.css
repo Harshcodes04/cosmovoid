@@ -65,8 +65,8 @@ h1 em {
 .pill:hover { background: white; transform: translateY(-2px); box-shadow: 0 6px 28px #b79bff38; }
 .pill svg { width: 1.2em; height: 1.2em; stroke-width: 2; }
 .wordmark { display: inline-flex; gap: 10px; align-items: center; font-size: 18px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; color: white; }
-.wordmark img { width: 43px; height: auto; transition: transform .5s; }
-.wordmark:hover img { transform: rotate(-20deg); }
+.wordmark img { flex-shrink: 0; width: 40px; height: auto; transition: transform .5s; }
+.wordmark:hover img { transform: rotate(-9deg); }
 .masthead { position: relative; z-index: 30; font-size: 14px; font-weight: 540; border-bottom: var(--hairline); }
 .home .masthead { position: absolute; inset: 0 0 auto; border: none; }
 .mast-inner {
@@ -128,7 +128,7 @@ h1 em {
 @media (max-width: 640px) {
   :root { --gutter: 6vw; --nav-height: 72px; }
   .wordmark { font-size: 14px; gap: 6px; letter-spacing: .135em; }
-  .wordmark img { width: 34px; }
+  .wordmark img { width: 31px; }
   .join { height: 36px; padding-inline: 14px; gap: 5px; font-size: 12px; }
   .menu-toggle { width: 36px; height: 36px; }
   .mast-actions { gap: 8px; }

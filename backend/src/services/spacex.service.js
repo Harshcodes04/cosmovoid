@@ -1,3 +1,4 @@
+const launchLibrary = require("./launchLibrary.service");
 const axios = require("axios");
 const { getOrRefresh } = require("../utils/staleCache");
 
@@ -9,7 +10,7 @@ const spacexAPI = axios.create({
   timeout: 10000,
 });
 
-const cachedGet = ({ key, path, ttlMs, staleMs, errorMessage }) =>
+const cachedGet = ({ key, path, ttlMs, staleMs, timeout, errorMessage }) =>
   getOrRefresh({
     key,
     source: "spacex",
@@ -17,7 +18,7 @@ const cachedGet = ({ key, path, ttlMs, staleMs, errorMessage }) =>
     staleMs,
     fetcher: async () => {
       try {
-        const response = await spacexAPI.get(path);
+        const response = await spacexAPI.get(path, { timeout });
         return response.data;
       } catch (error) {
         error.message = errorMessage;
@@ -63,23 +64,39 @@ exports.getPastLaunches = () =>
     errorMessage: "Failed to fetch past SpaceX launch data",
   });
 
-exports.getRockets = () =>
-  cachedGet({
+// Avoid waiting on a known outage every time someone returns to the list.
+let retryCatalogueAfter = 0;
+exports.getRockets = async () => {
+  if (Date.now() < retryCatalogueAfter) return launchLibrary.getSpaceXRockets();
+  return cachedGet({
     key: "spacex-rockets",
     path: "/rockets",
+    timeout: 2500,
     ttlMs: DAY,
     staleMs: 90 * DAY,
     errorMessage: "Failed to fetch SpaceX rocket data",
+  }).catch(async () => {
+    const variants = await launchLibrary.getSpaceXRockets();
+    retryCatalogueAfter = Date.now() + 10 * 60 * 1000;
+    return variants;
   });
+};
 
-exports.getRocketById = (id) =>
-  cachedGet({
+exports.getRocketById = async (id) => {
+  if (/^ll-\d+$/.test(id)) {
+    const list = await launchLibrary.getSpaceXRockets();
+    const rocket = list.find(item => item.id === id);
+    if (!rocket) throw Object.assign(new Error("Rocket not found"), { status: 404 });
+    return rocket;
+  }
+  return cachedGet({
     key: `spacex-rocket:${id}`,
     path: `/rockets/${id}`,
     ttlMs: DAY,
     staleMs: 90 * DAY,
     errorMessage: "Failed to fetch SpaceX rocket data",
   });
+};
 
 exports.getCrew = () =>
   cachedGet({

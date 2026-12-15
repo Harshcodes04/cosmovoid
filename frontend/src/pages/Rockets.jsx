@@ -1,3 +1,4 @@
+import { LuRocket } from "react-icons/lu";
 import FeedNotice from "../components/FeedNotice";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -40,8 +41,8 @@ const SkeletonCard = () => (
 );
 
 const StatBlock = ({ label, value }) => (
-  <div className="rounded-2xl border border-white/8 bg-black/20 px-3 py-3 text-center backdrop-blur-sm">
-    <p className="text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+  <div className="min-w-0 rounded-2xl border border-white/8 bg-black/20 px-1 md:px-3 py-3 text-center backdrop-blur-sm">
+    <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">
       {label}
     </p>
     <p className="mt-1 text-sm font-semibold text-white">{value}</p>
@@ -62,19 +63,9 @@ const RocketCard = ({ rocket, index }) => {
     >
       {/* image */}
       <div className="relative h-56 overflow-hidden bg-zinc-950">
-        {!imgLoaded && !imgFailed && (
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(8,12,24,0.98)_0%,rgba(30,36,70,0.95)_52%,rgba(6,8,18,0.98)_100%)]">
-            <div className="absolute inset-0 animate-pulse bg-[linear-gradient(110deg,transparent_0%,rgba(255,255,255,0.05)_45%,transparent_70%)]" />
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <svg
-                className="h-16 w-16 text-white/10"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" />
-                <path d="M12 2L8 8h8L12 2z" />
-              </svg>
-            </div>
+        {!imgLoaded && (
+          <div className="absolute inset-0 grid place-items-center bg-linear-to-br from-slate-950 via-indigo-950 to-black">
+            <LuRocket aria-hidden className={`size-14 text-white/30 ${img && !imgFailed ? "animate-pulse" : ""}`} />
           </div>
         )}
         {img && !imgFailed && (
@@ -101,6 +92,11 @@ const RocketCard = ({ rocket, index }) => {
           </span>
         </div>
 
+        {imgLoaded && rocket.image_credit && (
+          <span className="absolute bottom-5 left-4 max-w-[48%] text-[10px] text-white/80">
+            {rocket.image_credit} {rocket.image_license}
+          </span>
+        )}
         {/* success rate badge */}
         {rocket.success_rate_pct != null && (
           <div className="absolute bottom-4 right-4">
@@ -153,7 +149,7 @@ const RocketCard = ({ rocket, index }) => {
           />
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
+        <div className="mt-5 flex flex-wrap gap-2 items-center justify-between">
           <span className="text-xs text-zinc-600">
             First flight {rocket.first_flight || "unknown"}
           </span>
@@ -226,13 +222,14 @@ const Rockets = () => {
           <div className="space-y-5">
             <div>
               <h1 className="page-title">Rocket <em>catalogue</em></h1>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-zinc-400 sm:text-base">Compare engine specifications, payload capacity and flight history.</p>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-zinc-400 sm:text-base">Compare dimensions, payload capacity and flight history.</p>
+              {rockets[0]?.source && <a className="text-xs text-violet-200 underline underline-offset-4" href="https://thespacedevs.com/llapi" target="_blank" rel="noreferrer">Data from The Space Devs · {rockets[0].source}</a>}
             </div>
           </div>
 
           {/* stats summary */}
           {!loading && rockets.length > 0 && (
-            <div className="flex shrink-0 gap-3">
+            <div className="flex flex-wrap shrink-0 gap-3">
               <div className="rounded-2xl border border-white/10 bg-zinc-950/60 px-5 py-4 text-center backdrop-blur-xl">
                 <p className="text-2xl font-semibold text-white">
                   {rockets.length}
@@ -256,11 +253,12 @@ const Rockets = () => {
         </div>
 
         {/* filter pills */}
-        <div className="mb-8 flex gap-2">
+        <div className="mb-8 flex flex-wrap gap-2">
           {filters.map((f) => (
             <button
               key={f.key}
               type="button"
+              aria-pressed={filter === f.key}
               onClick={() => setFilter(f.key)}
               className={`rounded-full border px-4 py-2 text-sm transition-colors ${
                 filter === f.key

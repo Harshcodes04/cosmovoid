@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LuArrowDown, LuArrowLeft, LuArrowRight, LuImages, LuPause, LuPlay } from "react-icons/lu";
 import { useAuth } from "../context/useAuth";
@@ -20,29 +20,39 @@ const scenes = [
 export default function Home() {
   const { user } = useAuth();
   const [index, setIndex] = useState(0);
+  const [inView, setInView] = useState(false);
+  const hero = useRef(null);
   const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const scene = scenes[index];
+  const running = playing && inView;
   const change = (by) => setIndex(current => (current + by + scenes.length) % scenes.length);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setPlaying(!preference.matches);
+    let onScreen = false;
+    const sync = () => setInView(onScreen && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(hero.current);
+    document.addEventListener("visibilitychange", sync);
     preference.addEventListener("change", update);
-    return () => preference.removeEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      preference.removeEventListener("change", update);
+    };
   }, []);
 
   return (
-    <main>
-      <section className="opening" aria-label="Space observatory">
-        <SpaceScene scene={scene.id} playing={playing} />
+    <main data-motion={playing ? "on" : "off"}>
+      <section ref={hero} className="opening" aria-label="Space observatory" data-running={running}>
+        <SpaceScene scenes={scenes} scene={scene.id} running={running} playing={playing} />
         <div className="wrap opening-inner">
           <div className="intro">
-            <p className="kicker">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
-                <path d="M12 0C13.7 9.4 14.6 10.3 24 12C14.6 13.7 13.7 14.6 12 24C10.3 14.6 9.4 13.7 0 12C9.4 10.3 10.3 9.4 12 0Z" />
-              </svg>
-              Your personal observatory
-            </p>
+            <p className="kicker">Your personal observatory</p>
             <h1>Explore the<br /><em>Universe.</em></h1>
             <p className="summary">Track rocket launches, discover NASA imagery, and keep a journal of your journey through space.</p>
             <div className="intro-links">
@@ -52,7 +62,7 @@ export default function Home() {
               <Link className="pill outline-pill" to="/gallery"><LuImages /> View gallery</Link>
             </div>
           </div>
-          <div className="scene-caption" aria-live="polite" aria-atomic="true">
+          <div className="scene-caption" aria-live={playing?"off":"polite"} aria-atomic="true">
             <svg viewBox="0 0 96 58" fill="none" aria-hidden="true">
               <path d="M10 10L48 48H95" stroke="currentColor" strokeOpacity=".56" />
               <circle cx="10" cy="10" r="9" stroke="currentColor" strokeOpacity=".45" />
@@ -65,7 +75,11 @@ export default function Home() {
               <button aria-label="Previous scene" onClick={() => change(-1)}><LuArrowLeft /></button>
               <button aria-label="Next scene" onClick={() => change(1)}><LuArrowRight /></button>
               <span className="counter">0{index + 1}</span>
-              <span className="track"><span style={{ transform: `translateX(${index * 100}%)` }} /></span>
+              <span className="track" aria-hidden="true">
+                {scenes.map(({id},i)=><span key={id} className={i===index?"current":""}>
+                  {i===index && <i key={id} onAnimationEnd={() => { if (playing) change(1); }}/>}
+                </span>)}
+              </span>
               <span className="counter">0{scenes.length}</span>
             </div>
             <a href="#discover" className="scroll-hint"><LuArrowDown /> Scroll to discover</a>
@@ -80,7 +94,7 @@ export default function Home() {
       <Suspense fallback={<div className="min-h-96" />}><Moon /></Suspense>
       <SkyCalendar compact />
       <Observations user={user} />
-      <Suspense fallback={<div className="min-h-96" />}><LightTime /></Suspense>
+      <Suspense fallback={<div className="min-h-96" />}><LightTime playing={playing} /></Suspense>
     </main>
   );
 }

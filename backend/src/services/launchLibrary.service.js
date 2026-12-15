@@ -160,3 +160,52 @@ exports.getAstronautById = async (id) => {
     throw error;
   }
 };
+
+const dimensions = meters => meters > 0
+  ? { meters, feet: Math.round(meters / 0.3048 * 10) / 10 }
+  : null;
+const mass = kg => kg > 0 ? { kg, lb: Math.round(kg / 0.45359237) } : null;
+
+// Keep the existing catalogue contract, with a separate ID space for variants.
+function spaceXVariant(item) {
+  const { successful_launches: successes, failed_launches: failures } = item;
+  const attempts = successes + failures;
+  const image = item.image;
+  return {
+    id: "ll-" + item.id,
+    source: "Launch Library 2",
+    name: item.full_name || item.name,
+    company: item.manufacturer?.name,
+    country: item.manufacturer?.country?.[0]?.name,
+    description: item.description,
+    wikipedia: item.wiki_url,
+    first_flight: item.maiden_flight,
+    active: item.active,
+    stages: item.max_stage,
+    height: dimensions(item.length),
+    diameter: dimensions(item.diameter),
+    mass: mass(item.launch_mass * 1000),
+    cost_per_launch: item.launch_cost,
+    payload_weights: [
+      ["leo", "Low Earth orbit", item.leo_capacity],
+      ["gto", "Geostationary transfer orbit", item.gto_capacity],
+    ].filter(([, , kg]) => kg > 0).map(([id, name, kg]) => ({ id, name, ...mass(kg) })),
+    successful_launches: successes,
+    failed_launches: failures,
+    success_rate_pct: Number.isInteger(successes) && Number.isInteger(failures) && attempts > 0
+      ? Math.round(1000 * successes / attempts) / 10 : null,
+    flickr_images: [image?.image_url].filter(Boolean),
+    image_credit: image?.credit,
+    image_license: image?.license?.name,
+    image_license_url: image?.license?.link,
+  };
+}
+
+exports.getSpaceXRockets = async () => {
+  const data = await fetchList(
+    "/launcher_configurations/",
+    { format: "json", manufacturer__name: "SpaceX", mode: "detailed", limit: 30, ordering: "-total_launch_count" },
+    "ll-spacex-configs", DAY, 30 * DAY,
+  );
+  return data.results.filter(item => !item.is_placeholder).map(spaceXVariant);
+};

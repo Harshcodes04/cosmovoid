@@ -31,6 +31,9 @@
   transition: transform .3s;
 }
 .planet-picker button:hover .globe { transform: translateY(-5px); }
+.globe canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; }
+.map-source { display:block; margin-top:30px; font-size:11px; color:#acabc1; }
+.map-source a { text-decoration:underline; text-underline-offset:3px; }
 .globe.moon { background: #cacbce url("/space/moon.jpg") center / 230%; }
 .globe.sun { background: radial-gradient(circle at 30% 30%, #fff2b2, #fca347 66%, #ff8744); box-shadow: 0 0 25px #ed8d443b; }
 .globe.mercury { background: #948882; }
@@ -45,8 +48,12 @@
 .trip > div:last-child { text-align: right; }
 .trip strong { font-size: clamp(22px, 2.5vw, 42px); font-weight: 480; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .light-path { flex: 1; height: 1px; background: linear-gradient(90deg, #736790, #cfbdf9); }
-.light-path span { display: block; width: 7px; height: 7px; margin-top: -3px; position: relative; left: 100%; background: white; border-radius: 50%; box-shadow: 0 0 14px 4px #b899ff96; animation: transmit 1.5s ease-in-out; }
-@keyframes transmit { from { left: 0; } to { left: 100%; } }
+.light-path span { display:block; width:100%; height:1px; position:relative; animation:transmit 1.8s cubic-bezier(.22,.5,.27,1); }
+.light-path span::before { content:""; position:absolute; right:0; width:22%; height:2px; background:linear-gradient(90deg,transparent,#fff); animation:trail 1.8s ease-out both; }
+.light-path span::after { content:""; position:absolute; right:0; width:7px; height:7px; top:-3px; background:white; border-radius:50%; box-shadow:0 0 14px 4px #b899ff96; }
+@keyframes transmit { from { transform:translateX(-99%); } }
+@keyframes trail { 0%,100% { opacity:0; } 25%,60% { opacity:1; } }
+[data-motion="off"] .light-path span::before { display:none; }
 @media (max-width: 880px) {
   .moon-inner { grid-template-columns: 41% 1fr; }
   .lunar canvas { width: 92%; }

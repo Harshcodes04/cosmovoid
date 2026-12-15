@@ -5,7 +5,11 @@
 .lab-links strong { font-weight: 560; font-size: 17px; letter-spacing: -.03em; }
 .lab-links small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
 .lab-links a:hover strong { color: var(--lilac); }
-.interior:has(.lab) { --sky:none; }
+/* Keep the artwork in the shorter header above the interactive canvas. */
+.interior:has(.lab)::before {
+  height: clamp(280px, 24vw, 390px);
+  background-position: center;
+}
 .interior .lab { padding-block: clamp(25px,3vw,52px) 65px; }
 .lab-guide { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:clamp(24px,5vw,90px); padding-top:36px; margin-top:52px; border-top:var(--hairline); }
 .lab-guide h2 { font-size:clamp(24px,2.4vw,38px); line-height:1.18; letter-spacing:-.04em; text-wrap:balance; }

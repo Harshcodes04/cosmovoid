@@ -19,11 +19,12 @@
   opacity: .43;
   pointer-events: none;
 }
-.interior[data-section="gallery"], .interior[data-section="news"] { --sky: url("/space/nebula.webp"); }
+.interior:is([data-section="gallery"], [data-section="news"], [data-section="universe"], [data-section="stargazing"]) { --sky: url("/space/nebula.webp"); }
 .interior[data-section="launches"], .interior[data-section="rockets"], .interior[data-section="crew"] { --sky: url("/space/launch.webp"); }
-.interior[data-section="journal"], .interior[data-section="events"] { --sky: url("/space/aurora.webp"); }
+.interior:is([data-section="journal"], [data-section="events"], [data-section="tonight"], [data-section="iss"]) { --sky: url("/space/aurora.webp"); }
 .interior[data-section="asteroids"] { --sky: url("/space/asteroid.webp"); }
-.interior[data-section="about"], .interior[data-section="profile"] { --sky: url("/space/black-hole.webp"); }
+.interior:is([data-section="about"], [data-section="profile"], [data-section="black-hole"]) { --sky: url("/space/black-hole.webp"); }
+.interior:is([data-section="solar-system"], [data-section="compare"]) { --sky: url("/space/saturn.webp"); }
 .interior main { padding-top: clamp(38px, 5vw, 80px); min-height: 75svh; }
 .interior[data-section="explore"] main { padding-top: 0; }
 .interior main > .py-12 { padding-top: 0; }

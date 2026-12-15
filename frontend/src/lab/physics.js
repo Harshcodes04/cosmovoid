@@ -43,27 +43,54 @@ export function camera(point, yaw, tilt) {
   };
 }
 
+// Kilometres for mass in solar masses. Keep the incoming offset in km
+// across mass changes, then convert to horizon radii for the orbit equation.
+export const horizonRadius = mass => mass * 2.95325;
+export const incomingImpact = (offsetKm, mass) => offsetKm / horizonRadius(mass);
+export const critical = 1.5 * Math.sqrt(3);
+
 // Equatorial null geodesic in Schwarzschild spacetime. u = Rs / r.
 // Start at infinity, with du/dφ = Rs / b. Stop at the horizon or escape.
-export const critical = 1.5 * Math.sqrt(3);
 export function traceLight(impact) {
-  const step = .004;
+  if (impact === 0) {
+    return {points:[[-45,0],[-1,0]], captured:true, minRadius:1, deflection:null};
+  }
+  const step = .004 * Math.min(1, impact);
   const accel = u => 1.5 * u * u - u;
+  const limit = 45 * Math.max(1, impact);
   let u = 0, v = 1 / impact, angle = 0;
   const points = [];
+  // At the critical offset the exact incoming solution spirals towards
+  // r = 1.5 Rs. Numerical drift would eventually send it in or out.
+  if (Math.abs(impact-critical) < 1e-12) {
+    const start = Math.atanh(1 / Math.sqrt(3));
+    for (angle = step; angle <= 6 * Math.PI; angle += step) {
+      const radius = 1 / (2/3 - 1 / Math.cosh(start + angle/2) ** 2);
+      if (radius <= limit) points.push([-Math.cos(angle)*radius, -Math.sin(angle)*radius]);
+    }
+    return {points, captured:false, minRadius:1.5, deflection:null};
+  }
   let minRadius = Infinity;
   for (let i = 0; i < 8000; i++) {
+    const previous = u;
     const a = accel(u), b = accel(u + v * step / 2);
     const c = accel(u + v * step / 2 + a * step * step / 4);
     const d = accel(u + v * step + b * step * step / 2);
     u += step * v + step * step / 6 * (a + b + c);
     v += step / 6 * (a + 2*b + 2*c + d);
     angle += step;
-    if (u <= 0) break;
+    // Interpolate the crossing between integration steps so the path
+    // terminates on the horizon and the escape angle isn't rounded up.
+    if (u <= 0 || u >= 1) {
+      const captured = u >= 1;
+      angle -= step * (u - Number(captured)) / (u - previous);
+      if (captured) points.push([-Math.cos(angle), -Math.sin(angle)]);
+      return {points, captured, minRadius:captured ? 1 : minRadius,
+        deflection:captured ? null : (angle - Math.PI) / rad};
+    }
     const radius = 1 / u;
     minRadius = Math.min(minRadius, radius);
-    if (radius <= 45) points.push([-Math.cos(angle) * radius, -Math.sin(angle) * radius]);
-    if (u >= 1) break;
+    if (radius <= limit) points.push([-Math.cos(angle) * radius, -Math.sin(angle) * radius]);
   }
-  return {points, captured:u >= 1, minRadius:Math.max(1,minRadius), deflection:(angle - Math.PI) / rad};
+  throw new Error("Light trajectory did not converge");
 }

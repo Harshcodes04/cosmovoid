@@ -1,39 +1,62 @@
 import { useMemo, useRef, useState } from "react";
 import { motionAllowed } from "./useFrame";
 import { LuPause, LuPlay } from "react-icons/lu";
-import { critical, traceLight } from "./physics";
+import { critical, horizonRadius, incomingImpact, traceLight } from "./physics";
 import { disk, glow, stars, tau } from "./drawing";
 import Viewport from "./Viewport";
 import { Metrics, Slider } from "./Lab";
 
 const examples = [["Capture",2.1],["Near orbit",2.599],["Escape",3.85]];
+const defaultSpan = 5.6;
+const distance = km => km.toFixed(km < 10 ? 4 : 3) + " km";
 function makePath(points) {
   const path = new Path2D();
   for (const [x,y] of points) path.lineTo(x,y);
   return path;
 }
-const bundle = new Path2D();
-for (let i=0; i<21; i++) {
-  bundle.addPath(makePath(traceLight(1.15 + i*.225).points));
+function comparisonRays(span) {
+  const bundle = new Path2D();
+  for (let i=1; i<=21; i++) {
+    bundle.addPath(makePath(traceLight(span*i/21).points));
+  }
+  return bundle;
 }
 
 export default function Gravity() {
-  const [impact,setImpact] = useState(2.935);
-  const [mass,setMass] = useState(10);
+  const [offset,setOffset] = useState(2.935 * horizonRadius(10));
+  const [{mass,maxImpact},setRange] = useState({mass:10,maxImpact:defaultSpan});
+  const radius = horizonRadius(mass);
+  const impact = incomingImpact(offset,mass);
+  function setMass(next) {
+    // Extend the slider when reducing mass would put the fixed ray out of
+    // range. Keep those bounds stable while the user drags the offset.
+    setRange({mass:next,maxImpact:Math.max(defaultSpan,Math.ceil(incomingImpact(offset,next)))});
+  }
+  function setImpact(value) {
+    setOffset(value * radius);
+  }
+  function selectExample(value) {
+    setRange({mass,maxImpact:defaultSpan});
+    setImpact(value);
+  }
   const [many,setMany] = useState(true);
   const [animate,setAnimate] = useState(motionAllowed);
   const phase = useRef(0);
   const ray = useMemo(()=>traceLight(impact),[impact]);
   const trajectory = useMemo(()=>makePath(ray.points),[ray]);
-  const radius = mass * 2.95325;
+  // Zoom gradually with mass, always leaving room for the incoming ray.
+  const span = Math.max(impact,defaultSpan * (10 / mass) ** .25);
+  const bundle = useMemo(()=>many ? comparisonRays(span) : null,[many,span]);
+  const orbiting = !ray.captured && ray.deflection === null;
+  const outcome = ray.captured ? "Captured" : orbiting ? "Orbiting" : "Escapes";
   const color = ray.captured ? "#ffc18e" : "#a1edff";
   function draw(ctx,w,h,dt) {
     phase.current = (phase.current + 50 * dt) % 44;
     stars(ctx,w,h);
-    const scale = Math.min(w/11,(h-74)/12.5);
+    const scale = Math.min(w/11,(h-74)/12.5) * defaultSpan / span;
     ctx.translate(w*.52,h*.53);
     ctx.lineJoin="round";
-    if (many) {
+    if (bundle) {
       ctx.save();
       ctx.scale(scale,scale);
       ctx.strokeStyle="#bca6ff44";
@@ -62,25 +85,25 @@ export default function Gravity() {
   return <>
     <div className="lab-board">
       <div className="lab-stage">
-        <Viewport draw={draw} playing={animate} fps={40} label="A light ray passing a non-rotating black hole. The dashed circle marks the photon sphere."/>
-        <div className="lab-overlay"><span>Incoming light →</span><span style={{color}}>{ray.captured?"Captured":"Escapes"}</span></div>
+        <Viewport draw={draw} playing={animate} fps={40} label={`Incoming light at a non-rotating black hole. ${outcome}. The dashed circle marks the photon sphere.`}/>
+        <div className="lab-overlay"><span>Incoming light →</span><span style={{color}}>{outcome}</span></div>
         <div className="lab-overlay bottom"><span>Dashed circle · Photon sphere</span>
           <button aria-label={animate?"Pause rays":"Animate rays"} onClick={()=>setAnimate(!animate)}>{animate?<LuPause/>:<LuPlay/>}</button></div>
       </div>
       <aside className="lab-panel">
         <p className="kicker">Light bending</p>
-        <h2>{ray.captured?"Light falls in":ray.deflection>300?"Light loops around":"Light escapes"}</h2>
-        <p>Move the incoming ray closer to the centre. Below {critical.toFixed(3)} horizon radii, the black hole captures it.</p>
-        <Slider label="Incoming offset" display={impact.toFixed(3)+" radii"} min={.5} max={5.6} step={.001} value={impact} change={setImpact}/>
+        <h2 aria-live="polite">{ray.captured?"Light falls in":orbiting?"Light spirals in":ray.deflection>=360?"Light loops around":"Light escapes"}</h2>
+        <p>Changing mass keeps the offset fixed in kilometres. Below about {distance(critical*radius)}, the ray falls in.</p>
+        <Slider label="Incoming offset" display={impact.toFixed(3)+" radii"} min={0} max={maxImpact} step={.001} value={impact} change={setImpact}/>
         <div className="lab-actions">{examples.map(([text,b])=>
-          <button key={text} aria-pressed={b===impact} onClick={()=>setImpact(b)}>{text}</button>)}</div>
-        <Slider label="Black hole mass" display={mass+" Suns"} min={1} max={100} value={mass} change={setMass}/>
-        <Metrics items={[["Horizon radius",radius.toFixed(1)+" km"],["Offset",(radius*impact).toFixed(1)+" km"],
-          ["Closest approach",ray.captured?"Horizon":(radius*ray.minRadius).toFixed(1)+" km"],["Deflection",ray.captured?"Captured":Math.round(ray.deflection)+"°"]]}/>
+          <button key={text} aria-pressed={Math.abs(b-impact)<1e-10} onClick={()=>selectExample(b)}>{text}</button>)}</div>
+        <Slider label="Black hole mass" display={mass+(mass===1?" Sun":" Suns")} min={1} max={100} value={mass} change={setMass}/>
+        <Metrics items={[["Horizon radius",radius.toFixed(1)+" km"],["Offset",distance(offset)],
+          ["Closest approach",ray.captured?"Horizon":(radius*ray.minRadius).toFixed(1)+" km"],["Deflection",ray.deflection===null?outcome:ray.deflection.toFixed(1)+"°"]]}/>
         <button aria-pressed={many} onClick={()=>setMany(!many)}>{many?"Hide":"Show"} comparison rays</button>
       </aside>
     </div>
-    <div className="lab-caption"><span>Schwarzschild model · View from above. Mass changes the distance scale. Motion marks direction, not elapsed time.</span>
+    <div className="lab-caption"><span>Schwarzschild model · The view zooms to fit the ray. Moving dots show the direction of light.</span>
       <a href="https://science.nasa.gov/universe/black-holes/anatomy/" target="_blank" rel="noreferrer">Anatomy of a black hole ↗</a>
     </div>
   </>;

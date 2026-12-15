@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Observer } from "astronomy-engine";
-import { advanceSolar, camera, critical, day, planetPoint, planets, traceLight } from "./src/lab/physics.js";
+import { advanceSolar, camera, critical, day, horizonRadius, incomingImpact, planetPoint, planets, traceLight } from "./src/lab/physics.js";
 import { altAz, bestWindow, compass, skyPoint } from "./src/lab/skyModel.js";
 import { project } from "./src/lab/drawing.js";
 import { readOrbit, locate, loadOrbit, hour } from "./src/lab/orbit.js";
@@ -41,6 +41,38 @@ test("light captures inside the critical impact parameter and escapes outside",(
   assert.ok(grazing.minRadius>1.5 && grazing.minRadius<1.52);
   assert.ok(grazing.deflection>360);
   assert.ok(traceLight(3).deflection>traceLight(5).deflection);
+});
+
+test("increasing mass bends and then captures the same incoming ray",()=>{
+  const offset = 2.935 * horizonRadius(10);
+  const rayAt = mass => traceLight(incomingImpact(offset,mass));
+  assert.ok(rayAt(5).deflection < rayAt(10).deflection);
+  assert.ok(rayAt(10).deflection < rayAt(11).deflection);
+  assert.equal(rayAt(11).captured,false);
+  assert.equal(rayAt(12).captured,true);
+  assert.equal(rayAt(100).captured,true);
+  assert.equal(rayAt(100).deflection,null);
+  assert.ok(Math.abs(rayAt(10).deflection - 106.712) < .001);
+});
+
+test("critical light approaches the photon sphere and captured rays end on the horizon",()=>{
+  const orbit = traceLight(critical);
+  assert.equal(orbit.captured,false);
+  assert.equal(orbit.deflection,null);
+  assert.ok(Math.abs(Math.hypot(...orbit.points.at(-1))-1.5) < 1e-6);
+  for (const b of [0, .001, 2.1, 2.598]) {
+    const ray = traceLight(b);
+    assert.equal(ray.captured,true);
+    assert.ok(Math.abs(Math.hypot(...ray.points.at(-1))-1) < 1e-12);
+  }
+});
+
+test("reducing mass from 100 Suns to one keeps distant rays drawable",()=>{
+  const offset = 5.6 * horizonRadius(100);
+  const ray = traceLight(incomingImpact(offset,1));
+  assert.ok(ray.points.length > 2);
+  assert.ok(ray.points[0][0] < -560 && ray.points.at(-1)[0] > 560);
+  assert.ok(ray.deflection > .2 && ray.deflection < .21);
 });
 
 test("the planisphere has east on the left and selects astronomical night",()=>{

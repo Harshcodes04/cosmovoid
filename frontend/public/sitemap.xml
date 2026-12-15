@@ -37,6 +37,8 @@
     <priority>0.5</priority>
   </url>
   <url><loc>https://www.cosmovoid.dev/tonight</loc></url>
+  <url><loc>https://www.cosmovoid.dev/universe</loc></url>
+  <url><loc>https://www.cosmovoid.dev/compare</loc></url>
   <url><loc>https://www.cosmovoid.dev/time-machine</loc></url>
   <url><loc>https://www.cosmovoid.dev/solar-system</loc></url>
   <url><loc>https://www.cosmovoid.dev/iss</loc></url>

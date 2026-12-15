@@ -6,6 +6,8 @@ import "./lab.css";
 
 const views = {
   "/tonight": lazy(() => import("./Tonight")),
+  "/universe": lazy(() => import("./Universe")),
+  "/compare": lazy(() => import("./Compare")),
   "/time-machine": lazy(() => import("./Solar")),
   "/solar-system": lazy(() => import("./Solar")),
   "/iss": lazy(() => import("./Station")),

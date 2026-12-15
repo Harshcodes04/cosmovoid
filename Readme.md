@@ -140,6 +140,8 @@ Open the tools from Discover on the homepage or the Explore menu.
 | Route | What it shows |
 | --- | --- |
 | `/tonight` | Half-hour observing suggestions for the current or upcoming night. The browser uses solar altitude, moonlight and hourly [Open-Meteo forecasts](https://open-meteo.com/en/docs) where available. City forecasts load automatically. GPS and manual sites require a separate weather opt-in and use device time. The forecast request rounds coordinates to 0.1°. |
+| `/universe` | An illustrated tour from Earth through the solar system, Milky Way, Local Group and cosmic web. The galaxy and filament fields are procedural illustrations. See [NASA's galaxy guide](https://science.nasa.gov/universe/galaxies/). |
+| `/compare` | Compare two rotating planets at relative or equal sizes in metric or imperial units. Physical properties use the [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/). |
 | `/time-machine` | Choose a UTC date from 1600 to 2400, step or play forward and backward, and compare planet distances against today. Longitude is heliocentric in the J2000 ecliptic frame. |
 | `/solar-system` | Eight planets in 3D with orbit controls and accelerated time. Distances are compressed and bodies enlarged for legibility. |
 | `/iss` | An SGP4 ground track using [Where the ISS at?](https://wheretheiss.at/w/developer) or [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php) elements. Position estimates use the device clock. The app flags elements older than 48 hours and hides positions after 72 hours. |

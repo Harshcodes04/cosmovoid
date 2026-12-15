@@ -113,6 +113,8 @@
 .mobile-pop svg { flex-shrink:0; }
 .lab .lab-field input[type=date] { min-height:42px; color:white; border:var(--hairline); padding:8px 12px; width:100%; min-width:0; font-size:15px; }
 
+.lab .lab-text-link { color:var(--lilac); text-decoration:underline; text-underline-offset:4px; font-size:13px; }
+.lab .lab-text-link:hover { background:transparent; }
 .lab .lab-list { margin-top:28px; }
 .lab .lab-list button { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; width:100%; text-align:right; border:0; border-radius:0; border-bottom:var(--hairline); font-variant-numeric:tabular-nums; }
 .lab .lab-list button span:first-child { text-align:left; }

@@ -4,6 +4,7 @@ import { Observer } from "astronomy-engine";
 import { advanceSolar, day, planetPoint, planets } from "./src/lab/physics.js";
 import { firstDay, lastDay, isoDay, moveDate } from "./src/lab/timeTravel.js";
 import { forecastHours, nightSamples, planNight } from "./src/lab/night.js";
+import { comparison, facts } from "./src/lab/planetData.js";
 
 test("the plan follows sunset, respects sunrise and covers polar conditions", () => {
   const noon = Date.UTC(2027,5,21,12);
@@ -55,4 +56,15 @@ test("rewinding moves the planets and their surface rotation backwards",()=>{
   const past=advanceSolar(start,2,-3,false);
   assert.equal(past.time,start.time-6*day);
   assert.deepEqual(advanceSolar(past,2,3,false),start);
+});
+
+test("both unit systems include all eight planets",()=>{
+  assert.deepEqual(Object.keys(facts),planets.map(([name])=>name));
+  for(const [name] of planets) for(const imperial of [true,false]){
+    const values=comparison(name,imperial);
+    assert.equal(values.length,4);
+    assert.ok(values.every(text=>!text.includes("NaN")));
+  }
+  assert.equal(comparison("Earth",true)[2],"59 °F");
+  assert.equal(comparison("Earth",false)[0],"12,756 km");
 });

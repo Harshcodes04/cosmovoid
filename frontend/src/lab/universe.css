@@ -1,0 +1,10 @@
+.universe-copy { display:grid; gap:12px; }
+.universe-copy div { border-block:var(--hairline); padding-block:16px; margin-top:8px; }
+.universe-copy strong { font-size:clamp(21px,2vw,32px); font-weight:500; letter-spacing:-.04em; }
+.universe-stops { display:flex; flex-wrap:wrap; gap:6px; margin-top:18px; }
+.universe-stops small { font-size:10px; font-variant-numeric:tabular-nums; opacity:.75; }
+.lab .universe-stops button { flex:auto; font-size:13px; }
+@media(max-width:620px){ .lab .universe-stops button { padding-inline:10px; font-size:12px; } }
+
+[data-section="universe"] .lab-stage::after { content:""; position:absolute; inset:0; background:linear-gradient(#05050bb3,transparent 19%,transparent 81%,#05050baa); pointer-events:none; }
+[data-section="universe"] .lab-overlay { z-index:1; }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { useRecordMetadata } from "../useRecordMetadata";
 import { getGlobalLaunchById } from "../api/space";
 
 const STATUS_MAP = {
@@ -99,6 +100,7 @@ export default function LaunchDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [imgFailed, setImgFailed] = useState(false);
+  useRecordMetadata(launch?.name, launch?.mission?.description, loading, error);
 
   useEffect(() => {
     let live = true;

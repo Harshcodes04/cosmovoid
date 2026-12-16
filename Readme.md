@@ -106,7 +106,9 @@ npm --prefix frontend run build
 
 Tests cover orbital motion, date navigation, observing conditions, ISS propagation, light paths, unit conversions, calendar exports and feed fallbacks.
 
-The frontend build writes to `frontend/dist`. For a separate API host, set `VITE_API_BASE_URL` to its public URL including `/api` **before building**. Check [the production configuration](./frontend/.env.production) when deploying your own instance. The development proxy only runs under Vite. Configure the frontend host to serve `index.html` for client routes such as `/tonight`.
+The frontend build writes to `frontend/dist`. Set `VITE_API_BASE_URL` to your API host including `/api` **before building**. The [production configuration](./frontend/.env.production) defaults to Cosmovoid’s hosted API. The development proxy only runs under Vite.
+
+The [page catalogue](./frontend/src/seo.mjs) supplies public URLs and metadata. The [Vite plugin](./frontend/seo-plugin.mjs) renders each public page to HTML and generates `sitemap.xml` during the build. Serve extensionless paths such as `/tonight` from their matching HTML files. Keep the [Vercel routing rules](./frontend/vercel.json) for detail pages and the private journal. Unknown routes should return HTTP 404. Run `npm --prefix frontend run preview` to check the production build locally.
 
 Keep [shared/sky.mjs](./shared/sky.mjs) alongside the frontend and backend directories during the frontend build and on the API server.
 
@@ -148,7 +150,7 @@ The [public preview](./backend/publicPreview.js) supports the first two groups o
 ## Data and credits
 
 - [Astronomy Engine](https://github.com/cosinekitty/astronomy) supplies planetary, lunar and calendar calculations. Meteor shower peaks are estimates based on stream longitudes from the [International Meteor Organization calendar](https://www.imo.net/files/meteor-shower/cal2026.pdf#page=25).
-- [Where the ISS at?](https://wheretheiss.at/w/developer) and [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php) supply orbital elements. The tracker estimates positions with SGP4 and the device clock. It flags elements older than 48 hours and hides positions after 72 hours.
+- [Where the ISS at?](https://wheretheiss.at/w/developer) and [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php) supply orbital elements. The tracker checks the cached API first. If data is missing or old, it requests the public feeds directly without account credentials. It calculates positions with SGP4 and the device clock, flags elements at 48 hours and hides positions at 72 hours.
 - [NASA](https://api.nasa.gov/), [The Space Devs](https://thespacedevs.com/llapi) and [Spaceflight News API](https://spaceflightnewsapi.net/) supply public feeds. The rocket catalogue falls back to Launch Library 2 when the SpaceX feed fails. Planet measurements use the [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/).
 - The eight [planet maps](./frontend/public/space/) are adapted from [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The renderer projects and shades them. The Moon map comes from [NASA SVS / LROC](https://svs.gsfc.nasa.gov/4720/).
 - The [star catalogue](./frontend/src/lab/stars.json) is adapted from [David Nash’s HYG v4.0](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT). It retains stars of magnitude 5.1 or brighter, excluding the Sun. Rows contain right ascension in hours, declination in degrees, magnitude and proper name. Numeric values are rounded to four decimal places. This separate dataset remains under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

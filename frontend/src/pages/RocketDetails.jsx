@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useRecordMetadata } from "../useRecordMetadata";
 import { getRocketById } from "../api/space";
 import axios from "axios";
 
@@ -245,6 +246,7 @@ const RocketDetails = () => {
   const [videos, setVideos] = useState([]); // { youtubeId, thumb, title }[]
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useRecordMetadata(rocket?.name, rocket?.description, loading, error);
 
   useEffect(() => {
     const controller = new AbortController();

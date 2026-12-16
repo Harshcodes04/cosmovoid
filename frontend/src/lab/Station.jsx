@@ -1,14 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import { LuLocateFixed, LuRefreshCw } from "react-icons/lu";
 import api from "../api/axios";
-import { locate, readOrbit } from "./orbit";
+import { hour, loadOrbit, locate, maxOrbitAge } from "./orbit";
 import { clamp, disk, glow, globeRenderer, label, project, stars, tau } from "./drawing";
 import { useMaps } from "./useMaps";
 import Viewport from "./Viewport";
 import { Credit, Metrics, Slider } from "./Lab";
 
 const maps = ["Earth"];
-const hour = 3600000;
+async function requestOrbit(url, signal) {
+  const response = url === "/space/iss"
+    ? await api.get(url, { timeout: 6500, signal })
+    : await axios.get(url, { timeout: 7500, signal, withCredentials: false });
+  return response.data;
+}
 const fixed = {lat:14,lon:75};
 const coord = (n,positive,negative) => Math.abs(n).toFixed(2)+"° "+(n>=0?positive:negative);
 const pretty = ms => new Date(ms).toLocaleString("en-GB",{timeZone:"UTC",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
@@ -24,24 +30,27 @@ export default function Station() {
   const {Earth} = useMaps(maps,1536);
   useEffect(()=>{
     const controller = new AbortController();
+    let timer;
     async function update(){
       try {
-        const {data} = await api.get("/space/iss",{timeout:15000,signal:controller.signal});
-        const record=readOrbit(data);
-        if (!locate(record.sat, Date.now())) throw Error("Invalid position");
-        if (!controller.signal.aborted) {setOrbit(record);setError(false);}
+        const record = await loadOrbit(requestOrbit, controller.signal);
+        if (controller.signal.aborted) return;
+        setOrbit(record);
+        setError(false);
+        timer = setTimeout(update, 30 * 60000);
       } catch {
-        if (!controller.signal.aborted) setError(true);
+        if (controller.signal.aborted) return;
+        setError(true);
+        timer = setTimeout(update, 5 * 60000);
       }
     }
     update();
-    const interval = setInterval(update, 30*60000);
     const tick = setInterval(()=>setNow(Date.now()),1000);
-    return ()=>{controller.abort();clearInterval(interval);clearInterval(tick);};
+    return ()=>{controller.abort();clearTimeout(timer);clearInterval(tick);};
   },[reload]);
   const time = now + offset * 60000;
   const age = orbit && Math.abs(now-orbit.epoch);
-  const sat = age < 72*hour && orbit?.sat;
+  const sat = age < maxOrbitAge && orbit?.sat;
   const point = sat && locate(sat,time);
   const sample = Math.floor(time/30000);
   const track = useMemo(()=>!sat?[]:Array.from({length:181},(_,i)=>locate(sat,(sample+i-90)*30000)),[sat,sample]);
@@ -85,7 +94,7 @@ export default function Station() {
     label(ctx,x,y-20,"ISS","#fff",14);
   }
   const status = !point ? error || orbit ? "Orbit unavailable" : "Loading orbit…" :
-    offset ? "Orbit preview" : age > 48*hour || error ? "Older orbit" : "Live estimate";
+    offset ? "Orbit preview" : age >= 48*hour || error ? "Older orbit" : "Live estimate";
   return <>
     <div className="lab-board">
       <div className="lab-stage">
@@ -113,7 +122,8 @@ export default function Station() {
           {showPath && <p><i className="lab-swatch" style={{background:"#9ef3ff"}}/>Past 45 min <i className="lab-swatch" style={{background:"#ffe1a0",marginLeft:12}}/>Next 45 min</p>}
         </>}
         {orbit && <p>{orbit.source}<br/>Orbit epoch · {pretty(orbit.epoch)} UTC<br/>Position calculated every second with SGP4.</p>}
-        {(!point || error) && <p role="status">{error || orbit?"Couldn’t get a fresh orbit. Older estimates may drift.":"Fetching orbital data…"}</p>}
+        {(!point || error) && <p role="status">{point ? "Refresh failed. The last estimate may drift." :
+          error || orbit ? "No recent orbit available. Check your connection and device clock, or retry." : "Fetching orbital data…"}</p>}
         {(error || (orbit && !point)) && <button onClick={()=>{setError(false);setReload(v=>v+1);}}><LuRefreshCw/> Retry</button>}
       </aside>
     </div>

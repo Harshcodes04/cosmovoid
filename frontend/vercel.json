@@ -1,8 +1,14 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/apod", "destination": "/gallery", "permanent": true }
+  ],
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/launches/:id", "destination": "/launches-detail" },
+    { "source": "/rockets/:id", "destination": "/rockets-detail" },
+    { "source": "/crew/:id", "destination": "/crew-detail" },
+    { "source": "/journal/:id", "destination": "/journal" },
+    { "source": "/journal/:id/edit", "destination": "/journal" }
   ]
 }

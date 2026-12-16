@@ -6,6 +6,7 @@ import SpaceScene from "../components/SpaceScene";
 import Directory from "../components/Directory";
 import Observations from "../components/Observations";
 import SkyCalendar from "../sky/SkyCalendar";
+import { useHydrated } from "../useHydrated";
 import "./home.css";
 
 const Moon = lazy(() => import("../sky/Moon"));
@@ -22,7 +23,9 @@ export default function Home() {
   const [index, setIndex] = useState(0);
   const [inView, setInView] = useState(false);
   const hero = useRef(null);
-  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const hydrated = useHydrated();
+  const [motion, setPlaying] = useState(() => typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const playing = hydrated && motion;
   const scene = scenes[index];
   const running = playing && inView;
   const change = (by) => setIndex(current => (current + by + scenes.length) % scenes.length);
@@ -54,7 +57,7 @@ export default function Home() {
           <div className="intro">
             <p className="kicker">Your personal observatory</p>
             <h1>Explore the<br /><em>Universe.</em></h1>
-            <p className="summary">Track rocket launches, discover NASA imagery, and keep a journal of your journey through space.</p>
+            <p className="summary">Map tonight’s sky, explore the solar system in 3D, and track rocket launches with Cosmovoid.</p>
             <div className="intro-links">
               <Link className="pill primary" to={user ? "/dashboard" : "/explore"}>
                 {user ? "Dashboard" : "Start exploring"} <LuArrowRight />
@@ -91,10 +94,10 @@ export default function Home() {
         </div>
       </section>
       <Directory compact />
-      <Suspense fallback={<div className="min-h-96" />}><Moon /></Suspense>
+      <Suspense fallback={<div className="min-h-96" />}>{hydrated ? <Moon /> : <div className="min-h-96" />}</Suspense>
       <SkyCalendar compact />
       <Observations user={user} />
-      <Suspense fallback={<div className="min-h-96" />}><LightTime playing={playing} /></Suspense>
+      <Suspense fallback={<div className="min-h-96" />}>{hydrated ? <LightTime playing={playing} /> : <div className="min-h-96" />}</Suspense>
     </main>
   );
 }

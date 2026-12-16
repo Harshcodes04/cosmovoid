@@ -2,6 +2,8 @@ import { createElement, lazy, Suspense } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { LuArrowUpRight } from "react-icons/lu";
 import { tools } from "./tools";
+import { useHydrated } from "../useHydrated";
+import Guide from "./Guide";
 import "./lab.css";
 
 const views = {
@@ -43,6 +45,8 @@ export function Slider({label, display, value, min, max, step = 1, change, ariaL
 export default function Lab({tool}) {
   const navigate = useNavigate();
   const View = views[tool.path];
+  const hydrated = useHydrated();
+  const loading = <div role="status" className="lab-wait">Preparing {tool.name.toLowerCase()}…</div>;
   return <main className="lab wrap">
     <div className="lab-top">
       <h1>{tool.title} <em>{tool.accent}</em></h1>
@@ -52,8 +56,9 @@ export default function Lab({tool}) {
       <nav aria-label="Interactive tools">{tools.map(({path,name,icon}) =>
         <NavLink key={path} to={path}>{createElement(icon)}{name}</NavLink>)}</nav>
     </div>
-    <Suspense fallback={<div role="status" className="lab-wait">Preparing {tool.name.toLowerCase()}…</div>}>
-      <View key={tool.path} historyMode={tool.path==="/time-machine"} />
+    <Suspense fallback={loading}>
+      {hydrated ? <View key={tool.path} historyMode={tool.path==="/time-machine"} /> : loading}
     </Suspense>
+    <Guide path={tool.path} />
   </main>;
 }

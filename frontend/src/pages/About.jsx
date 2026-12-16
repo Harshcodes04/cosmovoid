@@ -4,32 +4,36 @@ import {
   FaRegCompass,
   FaSatellite,
 } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 const pillars = [
   {
     Icon: FaSatellite,
-    label: "Live Telemetry",
-    title: "Real-time mission tracking",
-    copy: "Monitor active rocket launches, track global spaceflight schedules, and browse detailed astronaut manifests as they happen.",
+    label: "Spaceflight",
+    title: "Follow a launch",
+    to: "/launches",
+    copy: "Look up launch windows, launch sites and mission objectives. Schedules can shift as teams prepare for flight.",
   },
   {
     Icon: FaGlobeAsia,
-    label: "Cosmic Context",
-    title: "The universe, unfiltered",
-    copy: "Access high-fidelity NASA galleries, live Near-Earth Object (NEO) threat assessments, and the absolute latest in space headlines.",
+    label: "NASA imagery",
+    title: "Browse the archive",
+    to: "/gallery",
+    copy: "Open the Astronomy Picture of the Day or look up photographs of a particular planet, galaxy or spacecraft.",
   },
   {
     Icon: FaBookOpen,
-    label: "Command Deck",
-    title: "Your private mission log",
-    copy: "Save mission details, favorite NASA photography, and document your own stargazing observations in your personal journal.",
+    label: "Field notes",
+    title: "Keep an observation journal",
+    to: "/journal",
+    copy: "Sign in to record where you went, what you saw and which details you want to look for next time.",
   },
 ];
 
 const stats = [
-  ["Feeds", "NASA, SpaceX, News"],
-  ["Mode", "Public + private"],
-  ["Focus", "Discovery"],
+  ["Sky calculations", "Astronomy Engine"],
+  ["Cloud forecasts", "Open-Meteo"],
+  ["Mission data", "Launch Library 2"],
 ];
 
 const About = () => {
@@ -43,15 +47,14 @@ const About = () => {
         </h1>
         <div className="text-zinc-400 space-y-5 text-sm sm:text-base leading-relaxed">
           <p>
-            Space data is usually scattered across a dozen clunky agency
-            websites, loud news feeds, and noisy social media timelines. I
-            wanted something different—a grounded space for discovery.
+            Cosmovoid is an independent astronomy website for people who want to know
+            what they can see from home. Start with the <Link className="underline" to="/tonight">local sky map</Link> to
+            find a bright planet or use the <Link className="underline" to="/events">astronomy calendar</Link> to plan a night around a meteor shower.
           </p>
           <p>
-            Cosmovoid is built as a personal observatory. It pulls raw
-            telemetry, high-definition NASA imagery, and active launch schedules
-            into a single, distraction-free environment. But more importantly,
-            it gives you a place to keep your own logs.
+            All eight interactive tools are free to use without an account. You can
+            compare planets, trace the path of the space station or travel from Earth
+            to the cosmic web in the <Link className="underline" to="/universe">Universe Explorer</Link>.
           </p>
         </div>
         <div className="flex gap-6 mt-12"></div>
@@ -61,13 +64,13 @@ const About = () => {
       <section className="border-t border-zinc-800/60 pt-10 pb-12 grid md:grid-cols-[1fr_minmax(250px,300px)] gap-12 md:gap-16 items-start">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6">
-            Built for return trips
+            Where the numbers come from
           </h2>
           <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-            The architecture intentionally places public discovery and private
-            reflection side by side. A launch detail, a beautiful APOD image, or
-            a news headline isn't just something you consume—it becomes a
-            permanent part of your own mission log.
+            Your browser calculates the positions of the Sun, Moon and planets.
+            Weather forecasts help narrow down a good time to observe. The{" "}
+            <Link className="underline" to="/iss">ISS tracker</Link> uses the latest available orbital data
+            to estimate the station’s position each second.
           </p>
         </div>
 
@@ -87,7 +90,7 @@ const About = () => {
       {/* Capabilities */}
       <section className="border-t border-zinc-800/60 pt-10">
         <h2 className="text-2xl sm:text-3xl font-bold text-white mb-8">
-          Core Capabilities
+          More ways to explore
         </h2>
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-10 gap-y-12">
           {pillars.map((pillar) => (
@@ -99,7 +102,7 @@ const About = () => {
                 {pillar.label}
               </p>
               <h3 className="text-white text-lg font-bold mb-3">
-                {pillar.title}
+                <Link to={pillar.to} className="hover:underline">{pillar.title}</Link>
               </h3>
               <p className="text-zinc-500 text-sm leading-relaxed">
                 {pillar.copy}

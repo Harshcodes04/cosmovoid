@@ -365,10 +365,8 @@ const Asteroids = () => {
           <div className="space-y-4">
             <h1 className="page-title">Asteroid <em>watch</em></h1>
             <p className="max-w-2xl text-sm leading-7 text-zinc-400">
-              Real-time tracking data from NASA's Center for Near Earth Object
-              Studies (CNEOS) for{" "}
-              <strong className="text-zinc-200">{today}</strong>. Sorted by
-              proximity and threat level.
+              Explore near-Earth asteroids in NASA’s close approach data{!loading && !error && <> for{" "}
+              <strong className="text-zinc-200">{today}</strong></>}. Compare miss distances, relative speeds and estimated sizes.
             </p>
           </div>
 

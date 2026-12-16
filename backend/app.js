@@ -24,6 +24,7 @@ const allowedOrigins = process.env.FRONTEND_URL
       'https://cosmovoid.vercel.app',          // vercel default
       'https://cosmovoid.is-a.dev',            // custom domain
       'https://cosmovoid.dev',                 // custom domain
+      'https://www.cosmovoid.dev',
     ];
 
 app.use(cors({

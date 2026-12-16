@@ -8,6 +8,7 @@ import "./sky.css";
 
 const storageKey = "cosmovoid.sky.saved";
 function readSaved() {
+  if (typeof window === "undefined") return [];
   try {
     const ids = JSON.parse(localStorage.getItem(storageKey));
     return Array.isArray(ids) ? ids : [];
@@ -128,7 +129,7 @@ export default function SkyCalendar({ compact = false }) {
       </div> : <>
         <p className="kicker">Observing calendar</p>
         <h1 className="page-title">Sky <em>events</em></h1>
-        <p>Plan a night outside. Dates follow your time zone, and eclipse times mark the global peak.</p>
+        <p>Find meteor showers, eclipses and planetary events in your time zone. Eclipse times mark the global peak. Check the map in each event for local visibility.</p>
       </>}
       {failed ? <FeedNotice>Couldn’t calculate the calendar.</FeedNotice> : !events ?
         <div role="status" className="sky-empty">Loading sky events…</div> : <>
@@ -178,7 +179,7 @@ export default function SkyCalendar({ compact = false }) {
         })}
         {(temporary || count > 0) && <p className="sky-note" role="status">{temporary ? "Storage unavailable. Saved only until you leave this page." : "Bookmarks are saved in this browser."}</p>}
       </>}
-      {!compact && <p className="sky-note">Calculated with <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine</a>. Meteor peaks are estimates based on the <a href="https://www.imo.net/files/meteor-shower/cal2026.pdf#page=25" target="_blank" rel="noreferrer">IMO shower catalogue</a>.</p>}
+      {!compact && <p className="sky-note">Calculated with <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine</a>. Meteor peaks are estimates based on the <a href="https://www.imo.net/files/meteor-shower/cal2026.pdf#page=25" target="_blank" rel="noreferrer">IMO shower catalogue</a>. Before heading outside, <Link to="/tonight">check tonight’s cloud cover and moonlight</Link>.</p>}
       {selected && <EventDialog event={selected} now={now} dismiss={() => setSelected(null)}
         saved={saved.includes(selected.id)} toggle={() => toggle(selected.id)} />}
     </section>

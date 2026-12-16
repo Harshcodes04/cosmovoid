@@ -4,7 +4,7 @@ import { Observer } from "astronomy-engine";
 import { advanceSolar, camera, critical, day, planetPoint, planets, traceLight } from "./src/lab/physics.js";
 import { altAz, bestWindow, compass, skyPoint } from "./src/lab/skyModel.js";
 import { project } from "./src/lab/drawing.js";
-import { readOrbit, locate } from "./src/lab/orbit.js";
+import { readOrbit, locate, loadOrbit, hour } from "./src/lab/orbit.js";
 
 const date=Date.parse("2026-12-15T12:00:00Z");
 
@@ -60,8 +60,8 @@ test("orthographic Earth hides the far side and centres the tracking point",()=>
   assert.ok(project(30,-179,center).x>0);
 });
 
-// Fixed historical samples from both providers. The live page only uses responses from the server.
-test("TLE and OMM both produce a moving ISS position at the sample epoch",()=>{
+// Historical samples, evaluated against a fixed clock.
+function orbitSamples() {
   const tle={
     line1:"1 25544U 98067A   26348.87057979  .00005002  00000+0  95965-4 0  9999",
     line2:"2 25544  51.6312 125.8482 0007091 129.3361 230.8257 15.49875998599760",
@@ -70,6 +70,11 @@ test("TLE and OMM both produce a moving ISS position at the sample epoch",()=>{
     ECCENTRICITY:.00070765,INCLINATION:51.6314,RA_OF_ASC_NODE:124.251,ARG_OF_PERICENTER:130.5829,MEAN_ANOMALY:229.5777,
     EPHEMERIS_TYPE:0,CLASSIFICATION_TYPE:"U",NORAD_CAT_ID:25544,ELEMENT_SET_NO:999,REV_AT_EPOCH:59981,
     BSTAR:.0001039736,MEAN_MOTION_DOT:5.459e-5,MEAN_MOTION_DDOT:0};
+  return { tle, omm };
+}
+
+test("TLE and OMM both produce a moving ISS position at the sample epoch",()=>{
+  const { tle, omm } = orbitSamples();
   const points=[tle,{omm}].map(input=>{
     const {sat,epoch}=readOrbit(input);
     const p=locate(sat,date);
@@ -80,4 +85,39 @@ test("TLE and OMM both produce a moving ISS position at the sample epoch",()=>{
   });
   assert.ok(Math.abs(points[0].lat-points[1].lat)<.5);
   assert.throws(()=>readOrbit({omm:{...omm,NORAD_CAT_ID:1}}));
+});
+
+test("the ISS feed prefers the app API and recovers from a missing deployed route", async () => {
+  const { tle, omm } = orbitSamples();
+  const { signal } = new AbortController();
+  const calls = [];
+  const normal = await loadOrbit(url => { calls.push(url); return tle; }, signal, date);
+  assert.deepEqual(calls, ["/space/iss"]);
+  const fallback = await loadOrbit(url => {
+    if (url === "/space/iss") throw Error("404");
+    return tle;
+  }, signal, date);
+  assert.equal(fallback.epoch, normal.epoch);
+  const backup = await loadOrbit(url => {
+    if (url.includes("celestrak.org")) return [omm];
+    return { ...tle, line2: tle.line2.replace("25544", "00000") };
+  }, signal, date);
+  assert.equal(backup.source, "CelesTrak");
+  assert.ok(locate(backup.sat, date).height > 300);
+});
+
+test("older ISS records trigger a refresh, expired records are hidden and cancellation stops retries", async () => {
+  const { tle, omm } = orbitSamples();
+  const abort = new AbortController();
+  const epoch = readOrbit(tle).epoch;
+  const record = await loadOrbit(url => url.includes("celestrak.org") ? [omm] : tle, abort.signal, epoch + 49 * hour);
+  assert.equal(record.source, "CelesTrak");
+  await assert.rejects(loadOrbit(() => tle, abort.signal, epoch + 72 * hour), /No recent/);
+  let calls = 0;
+  await assert.rejects(loadOrbit(() => {
+    calls++;
+    abort.abort();
+    return tle;
+  }, abort.signal, date), { name: "AbortError" });
+  assert.equal(calls, 1);
 });

@@ -4,12 +4,15 @@ import AppRoutes from "./routes/AppRouter";
 import Footer from "./components/Footer";
 import Navbar from "./components/NavBar";
 import { useAuth } from "./context/useAuth";
+import { updateMetadata } from "./seo.mjs";
 
 export default function App() {
   const { pathname, hash } = useLocation();
   const { loading } = useAuth();
   const section = pathname.split("/")[1];
   const auth = ["login", "signup", "forgot-password"].includes(section);
+
+  useLayoutEffect(() => updateMetadata(pathname), [pathname]);
 
   useLayoutEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();

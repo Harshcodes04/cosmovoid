@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { getAstronautById } from "../api/space";
+import { useRecordMetadata } from "../useRecordMetadata";
 
 const Stat = ({ label, value, mono = false }) =>
   value != null && value !== "" && value !== 0 ? (
@@ -122,6 +123,7 @@ export default function CrewDetails() {
   const [loading, setLoading] = useState(!fallbackAstronaut);
   const [error, setError] = useState(null);
   const [imgFailed, setImgFailed] = useState(false);
+  useRecordMetadata(astronaut?.name, astronaut?.bio, loading, error);
 
   useEffect(() => {
     let live = true;

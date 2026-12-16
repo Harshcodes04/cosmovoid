@@ -7,6 +7,11 @@
 .lab-links a:hover strong { color: var(--lilac); }
 .interior:has(.lab) { --sky:none; }
 .interior .lab { padding-block: clamp(25px,3vw,52px) 65px; }
+.lab-guide { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:clamp(24px,5vw,90px); padding-top:36px; margin-top:52px; border-top:var(--hairline); }
+.lab-guide h2 { font-size:clamp(24px,2.4vw,38px); line-height:1.18; letter-spacing:-.04em; text-wrap:balance; }
+.lab-guide p { color:var(--muted); font-size:15px; line-height:1.75; margin-bottom:16px; max-width:72ch; }
+.lab-guide a { display:inline-flex; align-items:center; gap:6px; color:var(--lilac); font-size:14px; }
+@media(max-width:740px) { .lab-guide { grid-template-columns:1fr; margin-top:34px; padding-top:28px; } }
 .lab-top { display:flex; justify-content:space-between; align-items:center; gap:22px; flex-wrap:wrap; margin-bottom:28px; }
 .lab h1 { font-size:clamp(42px,4.1vw,74px); line-height:1.08; }
 .lab h1 em { font-size:1.12em; }

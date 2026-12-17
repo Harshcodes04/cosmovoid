@@ -1,16 +1,18 @@
 import { Link } from "react-router-dom";
 import { LuArrowUp, LuArrowUpRight } from "react-icons/lu";
 import Brand from "./Brand";
+import { useAuth } from "../context/useAuth";
 import { sections } from "../sections";
 
 export default function Footer() {
+  const { user } = useAuth();
   return (
     <footer className="site-foot">
       <div className="wrap">
         <div className="foot-grid">
           <div>
             <Brand />
-            <p>Spaceflight, astronomy and your own observations in one place.</p>
+            <p>An independent guide to the night sky and the missions leaving Earth.</p>
           </div>
           <div>
             <Link to="/explore" className="kicker">Explore</Link>
@@ -22,9 +24,9 @@ export default function Footer() {
           </div>
           <div>
             <span className="kicker">Personal</span>
-            <Link to="/dashboard">Dashboard</Link>
+            {user ? <Link to="/dashboard">Dashboard</Link> : <><Link to="/login">Sign in</Link><Link to="/signup">Create account</Link></>}
             <Link to="/journal">Journal</Link>
-            <Link to="/journal/new">New entry</Link>
+            {user && <Link to="/journal/new">New entry</Link>}
           </div>
           <div>
             <span className="kicker">Cosmovoid</span>

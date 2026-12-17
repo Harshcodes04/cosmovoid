@@ -1,0 +1,47 @@
+.subject-index {
+  display:grid;
+  grid-template-columns:38% 1fr;
+  gap:8%;
+  align-items:start;
+  padding-bottom:80px;
+}
+.subject-index header { position:sticky; top:28px; }
+.subject-index label { position:relative; display:block; margin-block:30px; }
+.subject-index label svg { position:absolute; top:16px; left:0; color:var(--accent); font-size:18px; }
+.interior .subject-index input[type=search] {
+  background:transparent; border-radius:0; border-bottom:var(--hairline);
+  width:100%; height:50px; padding:4px 6px 4px 30px;
+}
+.interior .subject-index input[type=search]:focus { border-color:var(--accent); box-shadow:none; }
+.subject-index figure { position:relative; isolation:isolate; overflow:hidden; background:#0a0a0c; }
+.subject-index figure::after { content:""; position:absolute; inset:0; background:var(--grain); mix-blend-mode:overlay; opacity:.34; }
+.subject-index img { width:100%; height:clamp(185px, min(38svh, 100svh - 20vw - 190px), 28vw); object-fit:cover; filter:saturate(.75); animation:develop .45s ease-out; }
+@keyframes develop { from { opacity:.4; transform:scale(1.03); } }
+.subject-index figcaption {
+  position:absolute; inset:auto 0 0; padding:42px 20px 17px;
+  background:linear-gradient(transparent,#000b); font:12px var(--mono);
+}
+.subject-index h2 { font:400 clamp(36px,3vw,58px)/1.25 var(--display); margin-bottom:12px; }
+.subject-index section { margin-bottom:42px; }
+.subject-index section a {
+  display:grid; grid-template-columns:38% 1fr auto; align-items:center; gap:4%;
+  padding-block:19px; border-top:var(--hairline);
+}
+.subject-index section span { font-size:clamp(17px,1.42vw,24px); font-weight:520; letter-spacing:-.025em; }
+.subject-index small { font-size:14px; color:var(--muted); }
+.subject-index section svg { font-size:20px; }
+.subject-index a:is(:hover,:focus-visible), .subject-index section svg { color:var(--accent); }
+.subject-index footer { display:flex; gap:22px; font-size:14px; border-top:var(--hairline); padding-top:24px; }
+.subject-index .no-results { padding-top:20px; }
+@media(max-width:1030px) {
+  .subject-index { gap:5%; }
+  .subject-index section a { grid-template-columns:1fr auto; gap:4px 12px; padding-block:14px; }
+  .subject-index section svg { grid-area:1/2/3; }
+}
+@media(max-width:760px) {
+  .subject-index { display:block; }
+  .subject-index header { position:relative; top:auto; }
+  .subject-index figure { display:none; }
+  .interior[data-section="explore"]::before { content:""; --sky:url("/space/aurora.webp"); }
+  .subject-index label { margin-block:18px 36px; }
+}

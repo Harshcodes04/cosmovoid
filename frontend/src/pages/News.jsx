@@ -49,7 +49,7 @@ const ArticleLink = ({ article, children, className = "" }) =>
 const SourceAction = ({ article }) =>
   canOpenSource(article) ? (
     <span className="mt-5 text-sm font-medium text-zinc-300 transition-colors group-hover:text-white">
-      Read source
+      Read article ↗
     </span>
   ) : (
     <span className="mt-5 inline-flex w-fit rounded-full border border-amber-300/20 bg-amber-300/8 px-3 py-1.5 text-xs font-medium text-amber-100">
@@ -161,7 +161,6 @@ const News = () => {
   }, [activeSource, articles, query]);
 
   const leadStory = filteredArticles[0];
-  const secondaryStories = filteredArticles.slice(1);
 
   return (
     <main className="relative min-h-screen overflow-hidden px-5 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
@@ -175,9 +174,9 @@ const News = () => {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-zinc-950/70 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.3)] backdrop-blur-xl">
+          <div className="news-search">
             <label
-              className="text-sm font-medium text-zinc-200"
+              className="sr-only"
               htmlFor="news-search"
             >
               Search stories
@@ -187,7 +186,7 @@ const News = () => {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search missions, agencies, rockets..."
+              placeholder="Search stories…"
               className="mt-3 w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-white/50"
             />
             <div className="mt-4 flex items-center justify-between gap-3 text-xs text-zinc-500">
@@ -204,18 +203,14 @@ const News = () => {
           </div>
         </div>
 
-        {articles.length > 0 && <div className="mt-8 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin] [scrollbar-color:#49495c_transparent]">
+        {articles.length > 0 && <div className="filter-line mt-8">
           {sources.map((source) => (
             <button
               type="button"
               key={source}
               aria-pressed={activeSource === source}
               onClick={() => setActiveSource(source)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm transition-colors ${
-                activeSource === source
-                  ? "border-white/40 bg-white/14 text-white"
-                  : "border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white"
-              }`}
+              className="shrink-0"
             >
               {source}
             </button>
@@ -237,7 +232,7 @@ const News = () => {
           </div>
         )}
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+        <div className="stories">
           {loading ? (
             <>
               <SkeletonCard large />
@@ -248,66 +243,14 @@ const News = () => {
             </>
           ) : leadStory ? (
             <>
-              <article className="group overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/75 shadow-[0_24px_60px_rgba(0,0,0,0.32)] backdrop-blur-xl lg:col-span-2">
-                <ArticleLink article={leadStory} className="block h-full">
-                  <div className="relative flex h-full min-h-96 items-end overflow-hidden">
-                    <ArticleImage
-                      article={leadStory}
-                      className="absolute! inset-0"
-                      loading="eager"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-transparent" />
-                    <div className="relative space-y-4 px-6 pb-6 pt-36 sm:px-8 sm:pb-8">
-                      <div className="flex flex-wrap gap-2 text-xs text-zinc-200">
-                        <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1 backdrop-blur">
-                          {leadStory.news_site || "Space News"}
-                        </span>
-                        <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1 backdrop-blur">
-                          {formatDate(leadStory.published_at)}
-                        </span>
-                      </div>
-                      <h2 className="max-w-3xl text-2xl font-semibold leading-tight text-white sm:text-4xl wrap-anywhere">
-                        {leadStory.title}
-                      </h2>
-                      <p className="max-w-2xl text-sm leading-6 text-zinc-300">
-                        {trimText(leadStory.summary, 190)}
-                      </p>
-                      <SourceAction article={leadStory} />
-                    </div>
-                  </div>
-                </ArticleLink>
-              </article>
-
-              {secondaryStories.map((article) => (
-                <article
-                  key={article.id}
-                  className={`group overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/75 shadow-[0_18px_48px_rgba(0,0,0,0.24)] backdrop-blur-xl transition-transform duration-300 ${
-                    canOpenSource(article) ? "hover:-translate-y-1" : ""
-                  }`}
-                >
-                  <ArticleLink
-                    article={article}
-                    className="flex h-full flex-col"
-                  >
-                    <div className="relative overflow-hidden bg-white/5">
-                      <ArticleImage article={article} className="h-52" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 to-transparent" />
-                    </div>
-                    <div className="flex flex-1 flex-col p-5">
-                      <div className="mb-3 flex flex-wrap gap-2 text-xs text-zinc-400">
-                        <span className="rounded-full border border-white/10 px-2.5 py-1">
-                          {article.news_site || "Space News"}
-                        </span>
-                        <span className="rounded-full border border-white/10 px-2.5 py-1">
-                          {formatDate(article.published_at)}
-                        </span>
-                      </div>
-                      <h2 className="text-lg font-semibold leading-snug text-white">
-                        {article.title}
-                      </h2>
-                      <p className="mt-3 flex-1 text-sm leading-6 text-zinc-400">
-                        {trimText(article.summary, 140)}
-                      </p>
+              {filteredArticles.map((article, i) => (
+                <article key={article.id} className="group">
+                  <ArticleLink article={article} className="report">
+                    <ArticleImage article={article} className="report-image" loading={i===0 ? "eager" : "lazy"} />
+                    <div>
+                      <p className="report-credit">{article.news_site || "Space News"} · {formatDate(article.published_at)}</p>
+                      <h2>{article.title}</h2>
+                      {article.summary && <p className="report-summary">{trimText(article.summary,i===0 ? 220 : 140)}</p>}
                       <SourceAction article={article} />
                     </div>
                   </ArticleLink>

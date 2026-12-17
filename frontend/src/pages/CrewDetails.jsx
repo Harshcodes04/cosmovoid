@@ -224,7 +224,7 @@ export default function CrewDetails() {
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
-                      <span className="text-6xl opacity-20">🧑‍🚀</span>
+                      <span className="text-sm text-zinc-400">Portrait unavailable</span>
                     </div>
                   )}
                 </div>
@@ -256,7 +256,7 @@ export default function CrewDetails() {
                   )}
                 </div>
 
-                <h1 className="text-3xl font-light tracking-[-0.04em] text-white sm:text-4xl">
+                <h1 className="record-title">
                   {astronaut.name}
                 </h1>
                 <p className="mt-1 text-sm text-zinc-500">

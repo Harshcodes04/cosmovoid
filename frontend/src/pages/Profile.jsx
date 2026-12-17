@@ -66,7 +66,7 @@ export default function Profile() {
   return (
     <>
       <main className="relative min-h-screen overflow-x-hidden px-6 pb-24 pt-16 md:px-12 lg:px-20 xl:px-32">
-        <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.02] p-8 md:p-12 space-y-10 shadow-[0_0_50px_rgba(255,255,255,0.03)]">
+        <div className="mx-auto max-w-2xl space-y-10 wrap-anywhere">
           {/* Header */}
           <h1 className="page-title">Your <em>profile</em></h1>
 
@@ -88,10 +88,10 @@ export default function Profile() {
             </div>
           </div>
 
-          {/* About Yourself */}
+          {/* About you */}
           <div className="space-y-4 pt-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-zinc-500">About Yourself</span>
+              <span className="text-sm text-zinc-500">About you</span>
               {!bioEdit && (
                 <button
                   type="button"

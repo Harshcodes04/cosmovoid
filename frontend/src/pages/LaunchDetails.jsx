@@ -186,7 +186,7 @@ export default function LaunchDetails() {
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <span className="text-8xl opacity-10">🚀</span>
+                  <img src="/space/launch.webp" alt="" className="h-full w-full object-cover" />
                 </div>
               )}
               {/* gradient overlay */}
@@ -224,7 +224,7 @@ export default function LaunchDetails() {
                     </span>
                   )}
                 </div>
-                <h1 className="text-3xl font-light tracking-[-0.04em] text-white sm:text-4xl">
+                <h1 className="record-title">
                   {launch.name}
                 </h1>
                 <p className="mt-2 text-sm text-zinc-500">

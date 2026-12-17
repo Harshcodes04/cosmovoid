@@ -57,7 +57,7 @@ const Journal = () => {
       <main className="relative overflow-hidden px-6 pb-16 pt-8 md:px-10 lg:px-14 xl:px-20">
 
         <section className="relative mx-auto max-w-6xl space-y-8">
-          <div className="flex flex-col gap-5 border-b border-white/10 pb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-5 border-b border-white/10 pb-10 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-3">
               <p className="text-xs uppercase tracking-[0.26em] text-zinc-400">
                 My journal
@@ -78,13 +78,13 @@ const Journal = () => {
                 to="/dashboard"
                 className="inline-flex items-center justify-center rounded-full border border-white/14 bg-white/6 px-5 py-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-white/10"
               >
-                Back to dashboard
+                Dashboard
               </Link>
               <Link
                 to="/journal/new"
                 className="inline-flex items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-zinc-950 transition-transform duration-300 hover:-translate-y-0.5"
               >
-                Write a new entry
+                New entry
               </Link>
             </div>
           </div>
@@ -100,12 +100,12 @@ const Journal = () => {
               Loading your journal entries...
             </div>
           ) : entries.length ? (
-            <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <section className="grid md:grid-cols-2 gap-x-12">
               {entries.map((entry) => (
                 <Link
                   key={entry._id}
                   to={`/journal/${entry._id}`}
-                  className="group rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition-colors hover:border-white/20 hover:bg-white/[0.04]"
+                  className="group border-b border-white/20 py-7 min-w-0"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">

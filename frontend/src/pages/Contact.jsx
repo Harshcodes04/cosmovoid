@@ -23,7 +23,7 @@ const contactCards = [
   {
     Icon: FaHeadset,
     label: "Support",
-    title: "Mission desk",
+    title: "Report a problem",
     copy: "Use the form for bugs, account issues, or content requests.",
   },
 ];
@@ -72,17 +72,14 @@ const Contact = () => {
         <h1 className="page-title">Get in <em>touch</em></h1>
         <div className="text-zinc-300 space-y-5 text-sm sm:text-base leading-relaxed">
           <p>
-            Whether it's a bug in the telemetry feed, a missing feature, or just
-            dropping a line about a cool launch, I read everything. This is a
-            solo project, so responses might take some time but I'll get back to
-            you as soon as possible.
+            I build Cosmovoid on my own. If something looks wrong, tell me which
+            page you were on and what you expected to see. I read every message.
           </p>
         </div>
-        <div className="flex gap-8 mt-6 font-mono text-xs uppercase tracking-wide"></div>
       </section>
 
       {/* Asymmetric Layout */}
-      <div className="grid md:grid-cols-[minmax(300px,400px)_1fr] gap-12 md:gap-20 border-t border-dashed border-zinc-700/60 pt-8 items-start">
+      <div className="grid lg:grid-cols-[minmax(300px,400px)_1fr] gap-12 lg:gap-20 border-t border-dashed border-zinc-700/60 pt-8 items-start">
         {/* Left side: Alternative contact list */}
         <div className="space-y-8">
           {contactCards.map((card) => {

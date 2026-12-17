@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../context/useAuth";
 import { Link } from "react-router-dom";
 import { LuArrowUpRight } from "react-icons/lu";
 import { getApod, getNews, getGlobalUpcomingLaunches, getAsteroids, getJournalEntries } from "../api/space";
 
-export default function Observations({ user }) {
+export default function Observations() {
+  const { user } = useAuth();
   const [feeds, setFeeds] = useState({});
   const [failedImage, setFailedImage] = useState(null);
 
@@ -40,7 +42,7 @@ export default function Observations({ user }) {
   return (
     <section className="observations wrap">
       <div className="section-head">
-        <h2>Observatory</h2>
+        <h2>From the observatory</h2>
         <Link to="/dashboard">Dashboard <LuArrowUpRight /></Link>
       </div>
       <div className="digest">

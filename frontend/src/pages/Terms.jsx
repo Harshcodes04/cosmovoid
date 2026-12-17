@@ -15,28 +15,28 @@ const Terms = () => {
           >
             ← Back to About
           </Link>
-          <h1 className="text-4xl font-light tracking-[-0.04em] text-white sm:text-5xl">
+          <h1 className="page-title">
             Terms of Service & Privacy
           </h1>
           <p className="text-sm text-zinc-500">Last updated: {lastUpdated}</p>
         </section>
 
         {/* Content */}
-        <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-7 sm:p-10 space-y-12 text-zinc-300">
+        <section className="border-t border-white/20 pt-9 space-y-10 text-zinc-300">
           
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-white">1. Introduction</h2>
-            <p className="text-sm leading-7">
+            <p className="text-base leading-8">
               Welcome to Cosmovoid ("we," "our," or "us"). By accessing or using our platform, you agree to be bound by these Terms of Service. Cosmovoid is an independent, non-commercial application built to provide space exploration data, telemetry, and private journaling capabilities to users.
             </p>
           </div>
 
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-white">2. User Accounts and Privacy</h2>
-            <p className="text-sm leading-7">
+            <p className="text-base leading-8">
               To use certain features, such as the Mission Control dashboard and personal journal, you must create an account. 
             </p>
-            <ul className="list-inside list-disc space-y-2 text-sm leading-7">
+            <ul className="list-inside list-disc space-y-2 text-base leading-8">
               <li><strong>Data Collection:</strong> We collect your email address and an encrypted hash of your password solely for authentication purposes.</li>
               <li><strong>Journal Data:</strong> Your journal entries, observations, and tags are stored securely in our database. We do not sell, rent, or share your private journal data with any third parties.</li>
               <li><strong>Cookies:</strong> We use secure, HTTP-only cookies to maintain your login session. We do not use tracking or advertising cookies.</li>
@@ -45,10 +45,10 @@ const Terms = () => {
 
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-white">3. Third-Party Data and Affiliation</h2>
-            <p className="text-sm leading-7">
+            <p className="text-base leading-8">
               Cosmovoid utilizes public APIs provided by NASA, Spaceflight News, and Launch Library 2. 
             </p>
-            <ul className="list-inside list-disc space-y-2 text-sm leading-7">
+            <ul className="list-inside list-disc space-y-2 text-base leading-8">
               <li>We are <strong>not affiliated with, endorsed by, or officially connected to NASA, SpaceX, or any other government or commercial entity</strong> mentioned on the platform.</li>
               <li>Data provided by these APIs is subject to their respective terms of use. We do not guarantee the absolute accuracy, completeness, or uptime of third-party data feeds.</li>
             </ul>
@@ -56,10 +56,10 @@ const Terms = () => {
 
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-white">4. Acceptable Use and Rate Limiting</h2>
-            <p className="text-sm leading-7">
+            <p className="text-base leading-8">
               We provide this service for free. To ensure stability for all users, we enforce strict rate limits on our backend infrastructure. 
             </p>
-            <ul className="list-inside list-disc space-y-2 text-sm leading-7">
+            <ul className="list-inside list-disc space-y-2 text-base leading-8">
               <li>You agree not to use automated scripts, scrapers, or bots to mass-download data from our endpoints.</li>
               <li>If you trigger our rate-limiting defense systems (by making an excessive number of requests in a short period), your IP address will be temporarily blocked.</li>
               <li>We reserve the right to permanently terminate or suspend accounts that maliciously attempt to disrupt our servers or abuse third-party API quotas.</li>
@@ -68,7 +68,7 @@ const Terms = () => {
 
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-white">5. Limitation of Liability</h2>
-            <p className="text-sm leading-7">
+            <p className="text-base leading-8">
               Cosmovoid is provided "as is" and "as available" without warranties of any kind. We shall not be liable for any data loss (including journal entries), service interruptions, or damages arising from your use of the platform. We recommend keeping independent backups of any critical journal observations.
             </p>
           </div>

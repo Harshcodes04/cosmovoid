@@ -28,13 +28,13 @@ export function TimeControls({time, jump, reverse, setReverse, pause}) {
       </select>
       <button aria-label={"Next "+unit} disabled={time>=lastDay} onClick={()=>step(1)}><LuChevronRight/></button>
     </div>
-    <Slider label={"Through "+year} display={new Date(time).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})} min={0} max={days-1} value={Math.floor((time-start)/day)}
+    <Slider label={"Day of "+year} display={new Date(time).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})} min={0} max={days-1} value={Math.floor((time-start)/day)}
       change={n=>jump(start+n*day)} ariaLabel="Day of year" valueText={value}/>
     <div className="lab-actions">
       <button aria-pressed={reverse} onClick={()=>setReverse(!reverse)}>Reverse time</button>
       <button onClick={()=>jump(Date.UTC(1969,6,20))}>Apollo 11</button>
     </div>
-    <p>Choose a birthday or another date. The Moon is {Math.round(100*Illumination("Moon",new Date(time)).phase_fraction)}% illuminated.</p>
+    <p>Moon · {Math.round(100*Illumination("Moon",new Date(time)).phase_fraction)}% illuminated.</p>
   </>;
 }
 

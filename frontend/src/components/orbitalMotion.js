@@ -35,20 +35,20 @@ function flare(ctx, x, y, length, height, color, opacity, rotation = 0) {
   ctx.restore();
 }
 
-export function paintSky(ctx, field, scene, time, width, height, center, scale, mouse) {
+export function paintSky(ctx, field, scene, time, width, height, center, scale) {
   const radius = views[scene].radius * scale;
   ctx.save();
   ctx.fillStyle = "#e7e5ff";
   for (const star of field.stars) {
     const drift = star.size * 22 + 3;
-    const x = (star.x * (width + 60) + time * drift * .095) % (width + 60) - 30 - mouse.x * drift;
-    const y = star.y * (height + 60) - 30 - mouse.y * drift + sin(star.phase + time * .15) * 3;
+    const x = (star.x * (width + 60) + time * drift * .095) % (width + 60) - 30;
+    const y = star.y * (height + 60) - 30 + sin(star.phase + time * .15) * 3;
     if ((x - center.x) ** 2 + (y - center.y) ** 2 < radius ** 2) continue;
     const pulse = .5 + .5 * sin(time * (.65 + star.size) + star.phase);
     ctx.globalAlpha = .12 + .6 * pulse;
     const size = .38 + star.size * 1.7;
     ctx.fillRect(x, y, size, size);
-    if (star.size > .93 && pulse > .72) {
+    if (star.size > .97 && pulse > .72) {
       const brightness = (pulse - .72) * 1.55;
       flare(ctx, x+1, y+1, 7, 7, "#b7caff", brightness);
       flare(ctx, x+1, y+1, 1, 10, "#edeaff", brightness);
@@ -92,7 +92,7 @@ function disk(ctx, field, scene, time, scale) {
     if (x*x + y*y < radius*radius && (z < 0 || (hole && y < .165))) continue;
     const trail = velocity * (.019 + size * .06);
     ctx.lineWidth = (.45 + size * .82) / scale;
-    ctx.globalAlpha = (.1 + .6 * size) * (1 - spread * .68) * (.7 + .3 * cos(4*a + depth));
+    ctx.globalAlpha = (.08 + .46 * size) * (1 - spread * .68) * (.67 + .33 * cos(4*a + depth + spread*6));
     ctx.beginPath();
     ctx.moveTo(x,y);
     ctx.lineTo(cos(a - trail)*r, y + (sin(a - trail)*r-z)*inclination);
@@ -113,28 +113,31 @@ function lensedDisk(ctx, field, time, scale) {
   // Far-side radiation arcs up around the shadow. Keep the central silhouette clear.
   for (let i = 0; i < 175; i++) {
     const { angle, depth, size } = field.dust[i];
-    const r = .363 + depth*.046;
+    const r = .363 + depth*.046 + .006*sin(angle*3 + time*.47);
     const phase = (angle + time*.14 / pow(r,1.5)) % Math.PI;
     const a = phase + Math.PI;
     ctx.strokeStyle = i % 3 ? "#c6afff" : "#fceaff";
-    ctx.globalAlpha = sin(phase) * size * .52;
+    // Break up the even arcs into brighter streaks on the lit side.
+    const emission = .68 + .24*cos(phase) + .08*sin(phase*11 - time*.7);
+    ctx.globalAlpha = sin(phase) * size * .43 * emission;
     ctx.lineWidth = (.52 + 1.25*size) / scale;
     ctx.beginPath();
-    ctx.arc(0,0,r,a,a + size*.23);
+    ctx.arc(0,0,r,a,a + size*.15);
     ctx.stroke();
   }
   for (let i=0;i<6;i++) {
-    const a = (i*.58 + time*(.51 + .017*i)) % Math.PI;
+    const a = (field.dust[i].angle + time*(.51 + .017*i)) % Math.PI;
     const r = .35 + .023*cos(4*i);
-    flare(ctx,-r*cos(a),-r*sin(a),.105,.041,"#b489ff",.44*sin(a),a+Math.PI/2);
+    flare(ctx,-r*cos(a),-r*sin(a),.105,.041,"#b489ff",.32*sin(a),a+Math.PI/2);
   }
   // Photon ring and its narrow moving highlights.
   ctx.translate(-.006,-.01);
   for (let i=0;i<3;i++) {
-    const a=time*(.6+i*.05) + i*2.1;
+    const a=time*(.6+i*.05) + field.dust[i].angle;
     const x=.292*cos(a), y=.288*sin(a);
-    flare(ctx,x,y,.046,.006,"#c29bff",.74,a+Math.PI/2);
-    flare(ctx,x,y,.028,.028,"#c29bff",.35);
+    const intensity = .46 - .21*cos(a) + .09*sin(5*a + i);
+    flare(ctx,x,y,.054,.005,"#c29bff",intensity,a+Math.PI/2);
+    flare(ctx,x,y,.035,.019,"#c29bff",intensity*.4,a+Math.PI/2);
   }
 }
 
@@ -143,11 +146,12 @@ function jets(ctx,field,time,scale) {
   // Opposed outflows expand and twist away from the accretion disk.
   for (const sign of [-1,1]) {
     for (let i=0;i<230;i++) {
-      const { angle, size, spread } = field.dust[i];
+      const { angle, size, spread } = field.dust[sign < 0 ? i : i + 230];
       const travel = (angle + time*(.41 + .16*size)) % .68;
       if (sign>0 && travel<.092) continue;
-      const x = travel * (.038*sin(travel*36 - time*4 + angle) + (spread-.5)*.125);
-      ctx.globalAlpha = size * (.85 - travel);
+      const bend = travel*32 - time*2.6 + sign;
+      const x = travel * (.027*sin(bend + angle*.22) + (spread-.5)*.11);
+      ctx.globalAlpha = size * (.8 - travel) * (.72 + .28*cos(bend));
       ctx.lineWidth = (.42 + size) / scale;
       ctx.strokeStyle = i%2 ? "#80abff" : "#d7f5ff";
       ctx.beginPath();
@@ -156,17 +160,18 @@ function jets(ctx,field,time,scale) {
       ctx.stroke();
     }
     for (let i=0;i<4;i++) {
-      const offset=(time*.36 + i*.176) % .704;
+      const offset=(time*(.34+i*.016) + field.dust[i].spread) % .704;
       const intensity=sin(offset/.704*Math.PI);
-      flare(ctx,0,sign*offset,.012+offset*.074,.08,"#78afff",.42*intensity);
+      const x=offset*.024*sin(offset*32-time*2.6+sign);
+      flare(ctx,x,sign*offset,.008+offset*.059,.065,"#93b6dc",.36*intensity);
     }
   }
-  const pulse=.5+.5*sin(time*2.4);
+  const pulse=.5+.3*sin(time*2.4)+.2*cos(time*4.1);
   flare(ctx,0,0,.115+pulse*.048,.14,"#ffcdae",.56+pulse*.34);
   flare(ctx,0,0,.01,.32,"#89c8ff",.65*pulse);
 }
 
-function moon(ctx,time) {
+function moon(ctx,field,time) {
   // A foreground moon transits Saturn, then passes behind the globe.
   const phase = time*.19 + .65;
   const x=.586*cos(phase), y=.192*sin(phase);
@@ -184,6 +189,25 @@ function moon(ctx,time) {
   g.addColorStop(0,"#fff6dc");g.addColorStop(.32,"#c3a780");g.addColorStop(.72,"#352e2c");g.addColorStop(1,"#07070b");
   ctx.fillStyle=g;
   ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
+  // Use the same fixed grains each frame so the moon's surface never flickers.
+  ctx.save();
+  ctx.clip();
+  for (let i=0;i<72;i++) {
+    const {angle,spread,size} = field.dust[i];
+    const distance=r*Math.sqrt(spread);
+    const px=x+distance*cos(angle), py=y+distance*sin(angle);
+    const radius=r*(.022+.105*size**3);
+    ctx.fillStyle="#130f104a";
+    ctx.beginPath();
+    ctx.arc(px,py,radius,0,tau);
+    ctx.fill();
+    ctx.strokeStyle="#ffebc22b";
+    ctx.lineWidth=radius*.38;
+    ctx.beginPath();
+    ctx.arc(px,py,radius,.15,1.6);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 export function paintSubject(ctx, field, scene, time, scale, center) {
@@ -201,7 +225,7 @@ export function paintSubject(ctx, field, scene, time, scale, center) {
   if (scene==="saturn") {
     ctx.rotate(roll);
     flare(ctx,-.21,-.30,.09,.016,"#ffda96",.29+.15*sin(time*1.6),-.65);
-    moon(ctx,time);
+    moon(ctx,field,time);
   }
   ctx.restore();
 }

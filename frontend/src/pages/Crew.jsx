@@ -79,7 +79,7 @@ const AstronautCard = ({ astronaut: rawAstronaut }) => {
     <Link
       to={`/crew/${astronaut.id}`}
       state={{ astronaut }}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/8 bg-zinc-950 transition-all duration-300 hover:-translate-y-1 hover:border-white/15 hover:shadow-[0_24px_50px_rgba(0,0,0,0.5)]"
+      className="group flex flex-col overflow-hidden border-t border-white/15 pt-4"
     >
       {/* image */}
       <div className="relative h-64 overflow-hidden bg-zinc-900 flex-shrink-0">
@@ -92,10 +92,9 @@ const AstronautCard = ({ astronaut: rawAstronaut }) => {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-900 to-black">
-            <span className="text-5xl opacity-20">🧑‍🚀</span>
+            <span className="text-5xl opacity-20">{astronaut.name?.[0]}</span>
           </div>
         )}
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-zinc-950 to-transparent" />
 
         {astronaut.in_space && (
           <div className="absolute right-3 top-3 flex items-center rounded-full border border-white/25 bg-black/60 px-2.5 py-1 text-[9px] font-medium uppercase tracking-widest text-white backdrop-blur-sm">
@@ -105,7 +104,7 @@ const AstronautCard = ({ astronaut: rawAstronaut }) => {
       </div>
 
       {/* body */}
-      <div className="flex flex-1 flex-col gap-2 p-5 pt-2 relative z-10">
+      <div className="flex flex-1 flex-col gap-2 pt-4 relative z-10">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-lg font-semibold leading-snug text-white">
             {astronaut.name}
@@ -192,24 +191,17 @@ export default function Crew() {
         <div className="relative mx-auto max-w-7xl px-6 py-12 md:px-10 lg:px-16 xl:px-20">
           {/* header */}
           <div className="mb-10">
-            <p className="kicker">
-              Crew registry
-            </p>
             <h1 className="page-title">Astronaut <em>directory</em></h1>
             <p className="mt-4 max-w-lg text-sm leading-6 text-zinc-500">Browse crew profiles, flight histories and mission assignments.</p>
           </div>
 
           {/* filters */}
-          <div className="mb-8 flex flex-wrap gap-2">
+          <div className="filter-line mb-8">
             {FILTERS.map((f) => (
               <button
                 key={f}
                 onClick={() => { setFilter(f); setVisibleCount(12); }}
-                className={`rounded-full border px-4 py-1.5 text-xs font-medium uppercase tracking-[0.15em] transition-all ${
-                  filter === f
-                    ? "border-white/40 bg-white/10 text-white"
-                    : "border-white/8 bg-white/3 text-zinc-500 hover:border-white/15 hover:text-zinc-300"
-                }`}
+                aria-pressed={filter === f}
               >
                 {f}
               </button>

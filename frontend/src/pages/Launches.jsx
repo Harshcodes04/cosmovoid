@@ -1,3 +1,4 @@
+import { LuArrowUpRight } from "react-icons/lu";
 import FeedNotice from "../components/FeedNotice";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -9,42 +10,34 @@ import {
 const STATUS_MAP = {
   1: {
     label: "Go",
-    pill: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
     dot: "bg-emerald-400",
   },
   2: {
     label: "TBD",
-    pill: "border-zinc-600/40 bg-zinc-600/20 text-zinc-400",
     dot: "bg-zinc-500",
   },
   3: {
     label: "TBC",
-    pill: "border-amber-400/25 bg-amber-400/10 text-amber-300",
     dot: "bg-amber-400",
   },
   4: {
     label: "Success",
-    pill: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
     dot: "bg-emerald-400",
   },
   5: {
     label: "Failure",
-    pill: "border-red-400/25 bg-red-400/10 text-red-300",
     dot: "bg-red-400",
   },
   6: {
     label: "In Flight",
-    pill: "border-white/25 bg-white/10 text-white",
     dot: "bg-white",
   },
   7: {
     label: "Partial",
-    pill: "border-amber-400/25 bg-amber-400/10 text-amber-300",
     dot: "bg-amber-400",
   },
   8: {
     label: "Hold",
-    pill: "border-amber-400/25 bg-amber-400/10 text-amber-300",
     dot: "bg-amber-400",
   },
 };
@@ -71,7 +64,6 @@ const fmtDate = (iso) => {
     minute: "2-digit",
   });
 };
-const trim = (s, n) => (s && s.length > n ? s.slice(0, n) + "…" : s || "—");
 
 const getLaunchImage = (launch) => {
   if (!launch?.image) return "";
@@ -79,124 +71,37 @@ const getLaunchImage = (launch) => {
   return launch.image.image_url || launch.image.thumbnail_url || "";
 };
 
-const Skeleton = () => (
-  <div className="overflow-hidden rounded-3xl border border-white/8 bg-zinc-950">
-    <div className="h-44 animate-pulse bg-white/5" />
-    <div className="space-y-3 p-5">
-      <div className="flex gap-2">
-        <div className="h-5 w-16 animate-pulse rounded-full bg-white/6" />
-        <div className="h-5 w-20 animate-pulse rounded-full bg-white/6" />
-      </div>
-      <div className="h-5 w-3/4 animate-pulse rounded bg-white/6" />
-      <div className="h-3 w-full animate-pulse rounded bg-white/4" />
-      <div className="h-3 w-2/3 animate-pulse rounded bg-white/4" />
-    </div>
-  </div>
-);
+const Skeleton = () => <div className="flight-row animate-pulse" aria-hidden="true">
+  <div className="h-5 w-28 bg-white/10" />
+  <div className="h-20 bg-white/5" />
+  <div className="h-6 w-4/5 bg-white/10" />
+</div>;
 
-const LaunchCard = ({ launch }) => {
-  const [imgFailed, setImgFailed] = useState(false);
-  const st = getStatus(launch.status?.id);
-  const agency = launch.launch_service_provider?.name || "Unknown";
-  const agencyAbbr =
-    launch.launch_service_provider?.abbrev || agency.slice(0, 4);
-  const rocket =
-    launch.rocket?.configuration?.full_name ||
-    launch.rocket?.configuration?.name ||
-    "—";
-  const orbit = launch.mission?.orbit?.name || "";
-  const pad = launch.pad?.name || "TBD";
-  const location = trim(launch.pad?.location?.name || "", 28);
-  const date = fmtDate(launch.net);
-  const hasWebcast = launch.webcast_live || launch.vidURLs?.length > 0;
-  const imageUrl = getLaunchImage(launch);
-
+function Flight({ launch }) {
+  const [failed, setFailed] = useState(false);
+  const status = getStatus(launch.status?.id);
+  const image = getLaunchImage(launch);
+  const agency = launch.launch_service_provider;
+  const rocket = launch.rocket?.configuration;
+  const pad = [launch.pad?.name, launch.pad?.location?.name].filter(Boolean).join(", ");
   return (
-    <Link
-      to={`/launches/${launch.id}`}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/8 bg-zinc-950 transition-all duration-300 hover:-translate-y-1 hover:border-white/14 hover:shadow-[0_24px_50px_rgba(0,0,0,0.55)]"
-    >
-      {/* image */}
-      <div className="relative h-44 overflow-hidden bg-zinc-900 flex-shrink-0">
-        {imageUrl && !imgFailed ? (
-          <img
-            src={imageUrl}
-            alt={launch.name}
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-900 to-black">
-            <span className="text-5xl opacity-20">🚀</span>
-          </div>
-        )}
-        {/* top shimmer on hover */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        {/* live badge */}
-        {hasWebcast && (
-          <div className="absolute right-3 top-3 flex items-center rounded-full border border-white/25 bg-black/60 px-2.5 py-1 text-[9px] font-medium uppercase tracking-widest text-white backdrop-blur-sm">
-            Live
-          </div>
-        )}
+    <Link to={`/launches/${launch.id}`} className="flight-row">
+      <time dateTime={launch.net || undefined}>{fmtDate(launch.net)}</time>
+      <img alt="" loading="lazy" src={image && !failed ? image : "/space/launch.webp"}
+        onError={() => setFailed(true)} />
+      <div>
+        <p>{[agency?.name || agency?.abbrev, rocket?.full_name || rocket?.name, launch.mission?.orbit?.name].filter(value => value && value !== "Unknown").join(" · ")}</p>
+        <h2>{launch.name}</h2>
+        {pad && <p>{pad}</p>}
       </div>
-
-      {/* body */}
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        {/* status + agency */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`rounded-full border px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.18em] ${st.pill}`}
-          >
-            {st.label}
-          </span>
-          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[9px] uppercase tracking-[0.18em] text-zinc-400">
-            {agencyAbbr}
-          </span>
-          {orbit && (
-            <span className="rounded-full border border-white/8 bg-white/3 px-2.5 py-0.5 text-[9px] text-zinc-600">
-              {trim(orbit, 18)}
-            </span>
-          )}
-        </div>
-
-        {/* mission name */}
-        <h3 className="text-base font-semibold leading-snug text-white">
-          {trim(launch.name, 52)}
-        </h3>
-
-        {/* rocket */}
-        <p className="text-xs text-zinc-500">
-          {rocket} · <span className="text-zinc-600">{agency}</span>
-        </p>
-
-        {/* description */}
-        {launch.mission?.description && (
-          <p className="text-xs leading-5 text-zinc-700 line-clamp-2">
-            {launch.mission.description}
-          </p>
-        )}
-
-        {/* divider */}
-        <div className="mt-auto h-px bg-gradient-to-r from-transparent via-white/6 to-transparent" />
-
-        {/* date + pad */}
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <p className="font-mono text-xs font-semibold text-white">{date}</p>
-            <p className="mt-0.5 text-[10px] text-zinc-600">{pad}</p>
-            {location && <p className="text-[9px] text-zinc-700">{location}</p>}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
-            <span className="text-[9px] uppercase tracking-widest text-zinc-600">
-              {launch.status?.name || "—"}
-            </span>
-          </div>
-        </div>
+      <div className="flight-status">
+        <span className={status.dot} />{launch.status?.name || status.label}
+        {launch.webcast_live && <strong>Live</strong>}
       </div>
+      <LuArrowUpRight aria-hidden="true" />
     </Link>
   );
-};
+}
 
 export default function Launches() {
   const [tab, setTab] = useState("upcoming");
@@ -251,63 +156,29 @@ export default function Launches() {
         <div className="relative mx-auto max-w-7xl px-6 py-12 md:px-10 lg:px-16 xl:px-20">
           {/* header */}
           <div className="mb-10">
-            <p className="kicker">
-              Launch Library
-            </p>
             <h1 className="page-title">Launch <em>schedule</em></h1>
-            <p className="mt-4 max-w-lg text-sm leading-6 text-zinc-500">Follow upcoming launches and look back at past missions from agencies around the world.</p>
+            <p className="mt-4 max-w-lg text-sm leading-6 text-zinc-500">Launch windows can change. All times are shown in your local time zone.</p>
           </div>
 
-          {/* tab toggle */}
-          <div className="mb-6 flex items-center gap-3">
-            {["upcoming", "previous"].map((t) => (
-              <button
-                key={t}
-                onClick={() => { setTab(t); setVisibleCount(9); }}
-                className={`rounded-full border px-5 py-2 text-sm font-medium capitalize transition-all ${
-                  tab === t
-                    ? "border-white/20 bg-white text-zinc-950"
-                    : "border-white/8 bg-white/4 text-zinc-400 hover:bg-white/8 hover:text-white"
-                }`}
-              >
-                {t}{" "}
-                {!data.loading && (
-                  <span className="ml-1 text-xs opacity-60">
-                    (
-                    {tab === t
-                      ? filtered.length
-                      : (t === "upcoming" ? data.upcoming : data.previous)
-                          .length}
-                    )
-                  </span>
-                )}
-              </button>
-            ))}
+          <div className="flight-filters">
+            <div className="filter-line">
+              {["upcoming","previous"].map(t => (
+                <button key={t} aria-pressed={tab === t} className="capitalize"
+                  onClick={() => { setTab(t); setVisibleCount(9); }}>
+                  {t}
+                </button>
+              ))}
+            </div>
+            <select aria-label="Filter launches by agency" value={agency}
+              onChange={e => { setAgency(e.target.value); setVisibleCount(9); }}>
+              {AGENCIES.map(a => <option key={a} value={a}>
+                {a === "All" ? "All agencies" : a}{!data.loading && ` (${launchesByAgency[a].length})`}
+              </option>)}
+            </select>
           </div>
 
-          {/* agency filter */}
-          <div className="mb-8 flex flex-wrap gap-2">
-            {AGENCIES.map((a) => (
-              <button
-                key={a}
-                onClick={() => { setAgency(a); setVisibleCount(9); }}
-                className={`rounded-full border px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-all ${
-                  agency === a
-                    ? "border-white/40 bg-white/10 text-white"
-                    : "border-white/8 bg-white/3 text-zinc-500 hover:border-white/15 hover:text-zinc-300"
-                }`}
-              >
-                {a}
-                {!data.loading && launchesByAgency[a].length > 0 && (
-                  <span className="ml-1.5 opacity-50">{launchesByAgency[a].length}</span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* grid */}
           {data.loading ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flight-list">
               {[...Array(9)].map((_, i) => (
                 <Skeleton key={i} />
               ))}
@@ -323,9 +194,9 @@ export default function Launches() {
             </div>
           ) : (
             <>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="flight-list">
                 {filtered.slice(0, visibleCount).map((l) => (
-                  <LaunchCard key={l.id} launch={l} />
+                  <Flight key={l.id} launch={l} />
                 ))}
               </div>
               {visibleCount < filtered.length && (

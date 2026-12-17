@@ -47,7 +47,7 @@ const Login = () => {
                 Welcome back
               </h1>
               <p className="text-sm text-white/50 mt-2">
-                Sign in to your personal observatory.
+                Sign in to open your journal and dashboard.
               </p>
             </div>
             <form onSubmit={handleSubmit} className="space-y-5">

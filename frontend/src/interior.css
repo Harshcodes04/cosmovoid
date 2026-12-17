@@ -3,7 +3,7 @@
   --sky: url("/space/quasar.webp");
   position: relative;
   isolation: isolate;
-  background: radial-gradient(ellipse 90% 540px at 48% 0%, #171422, transparent);
+  background: radial-gradient(ellipse 90% 540px at 48% 0%, #1c1d21, transparent);
 }
 .interior::before {
   content: "";
@@ -13,7 +13,9 @@
   right: 0;
   width: min(72%, 1250px);
   height: 525px;
-  background: var(--sky) center 43% / cover;
+  background: var(--grain), var(--sky) center 43% / cover;
+  background-blend-mode: soft-light;
+  filter: saturate(.68);
   mask-image: linear-gradient(90deg, transparent, black 68%), linear-gradient(180deg, #0006, black 30%, transparent 95%);
   mask-composite: intersect;
   opacity: .43;
@@ -26,35 +28,42 @@
 .interior:is([data-section="about"], [data-section="profile"], [data-section="black-hole"]) { --sky: url("/space/black-hole.webp"); }
 .interior:is([data-section="solar-system"], [data-section="compare"]) { --sky: url("/space/saturn.webp"); }
 .interior main { padding-top: clamp(38px, 5vw, 80px); min-height: 75svh; }
-.interior[data-section="explore"] main { padding-top: 0; }
+.interior[data-section="explore"]::before { content:none; }
 .interior main > .py-12 { padding-top: 0; }
-.interior main h1:not(.not-found-404) { letter-spacing: -.044em; font-weight: 510; overflow-wrap: anywhere; }
-.interior .page-title, .directory-title h1 {
-  line-height: 1.05;
-  font-size: clamp(43px, 5vw, 80px);
-  margin-block: 9px 18px;
+.interior main h1 { letter-spacing: -.044em; font-weight: 510; overflow-wrap: anywhere; }
+.interior main .page-title {
+  font:400 clamp(54px,6.1vw,98px)/1 var(--display);
+  letter-spacing:-.028em;
+  margin-block:9px 16px;
 }
-.interior .page-title em { font-size: 1.13em; }
+.interior .page-title em { font:inherit; }
+.interior main :is(button,a).rounded-full:not(.size-10) { border-radius:4px; }
+.interior main :is(.rounded-3xl,.rounded-2xl) { box-shadow:none; backdrop-filter:none; }
+.interior main :is(span,p).rounded-full { border-radius:3px; }
+.interior main :is([class~="text-[9px]"],[class~="text-[10px]"]) { font-size:11px; letter-spacing:.055em; }
+.interior main :is(h1,h2,h3) { text-wrap:pretty; }
+.interior main .max-w-7xl { max-width:1560px; }
+.interior main:has(> section.max-w-7xl), .interior main > div.max-w-7xl { padding-inline:var(--gutter); }
+.interior main > div.max-w-7xl { max-width:calc(1560px + var(--gutter) * 2); }
 .interior .page-title + p { font: 450 16px/1.7 var(--font-sans); color: var(--muted); text-wrap: pretty; }
-.interior main :is(input:not([type="checkbox"]), textarea, select) { border-radius: 12px; background-color: #0b0b15b8; }
-:is(.interior main, .account-box) :is(input, textarea, select):focus { border-color: #c2b8fa; box-shadow: 0 0 0 3px #ac9cff1f; outline: none; }
-.interior main :is(a,button).bg-white { background-color: var(--lilac); }
-.interior main :is(a,button).bg-white:hover { background-color: #e3d9ff; }
+.interior main :is(input:not([type="checkbox"]), textarea, select) { border-radius: 4px; background-color: #101114d9; max-width:100%; }
+:is(.interior main, .account-box) :is(input, textarea, select):focus { border-color: #ffc393; box-shadow: 0 0 0 3px #ffaf771f; outline: none; }
+.interior main :is(a,button).bg-white { background-color: var(--accent); }
+.interior main :is(a,button).bg-white:hover { background-color: #ffd6ae; }
 .interior main .group.border { transition: background .22s, border-color .22s, transform .3s; }
-.interior main .group.border:hover { border-color: #ccbdff64; }
+.interior main .group.border:hover { border-color: #ffaf7764; }
 .interior[data-section="journal"] main form,
-.interior[data-section="profile"] main > div:first-child,
-.interior[data-section="journal"] main a.group { background-color: #10101bd9; }
+.interior[data-section="journal"] main article { background-color: #141517db; }
 .interior[data-section="journal"] textarea { line-height: 1.85; font-size: 16px; }
 .interior[data-section="journal"] main h2 { overflow-wrap: anywhere; }
-.interior[data-section="journal"] main p.uppercase { color: var(--lilac); }
-.interior[data-section="dashboard"] :is(iframe, img, video) { border-radius: 12px; }
+.interior[data-section="journal"] main p.uppercase { color: var(--accent); }
+.interior[data-section="dashboard"] :is(iframe, img, video) { border-radius: 4px; }
 .interior[data-section="dashboard"] .wordmark img { border-radius: 0; }
-.interior[data-section="dashboard"] main .rounded-2xl { border-color: #dcd6ff24; }
-.interior[data-section="dashboard"] main a.border { border-radius: 12px; }
-.interior[data-section="dashboard"] main p.font-serif { font-family: var(--font-sans); }
+
+.interior[data-section="dashboard"] main a.border { border-radius:4px; }
+.dashboard-feature { font:400 clamp(34px,3.2vw,54px)/1.1 var(--display); letter-spacing:-.02em; }
 .interior[data-section="contact"] main :is(input,textarea) { padding: 14px; border: var(--hairline); }
-.interior[data-section="contact"] main button[type=submit] { border-radius: 99px; padding: 13px 24px; background: var(--lilac); color: #090913; }
+.interior[data-section="contact"] main button[type=submit] { border-radius: 4px; padding: 13px 24px; background: var(--accent); color: #090913; }
 
 .account-page {
   display: flex;
@@ -69,8 +78,9 @@
   z-index: -1;
   position: absolute;
   inset: 0;
+  filter: saturate(.74);
   background: url("/space/black-hole.webp") right -16vw center / 87vw auto no-repeat;
-  mask-image: linear-gradient(90deg, transparent 18%, black 63%), linear-gradient(0deg, transparent, black 16%, black 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent max(34%, 420px), black max(65%, 600px)), linear-gradient(0deg, transparent, black 16%, black 84%, transparent);
   mask-composite: intersect;
   height: min(100%, 58vw);
   margin-block: auto;
@@ -80,26 +90,34 @@
 .account-body { flex: 1; display: flex; align-items: center; padding: 52px 4%; }
 .account-box {
   width: min(100%, 450px);
-  background: #10101bf2;
-  border: var(--hairline);
-  padding: clamp(24px, 3vw, 42px);
-  border-radius: 24px;
-  box-shadow: 0 20px 90px #0004;
+  background:transparent;
+  padding: clamp(20px, 2.4vw, 36px);
+  border-radius:6px;
   overflow-wrap: anywhere;
 }
-.account-box h1 { font-size: clamp(28px, 3vw, 36px); font-weight: 540; letter-spacing: -.05em; }
-.account-box input { font-size: 15px; padding: 14px 16px; border-radius: 12px; border-color: #ffffff36; }
+.account-box > div:first-child { text-align:left; }
+.account-box h1 { font:400 clamp(43px,4.6vw,65px)/1 var(--display); letter-spacing:-.026em; }
+.account-box form .relative:has(input + span.absolute) { display:flex; flex-direction:column-reverse; gap:8px; }
+.account-box form .relative > input + span.absolute { position:static; font-size:13px; padding:0; background:none; }
+.account-page::before { filter:sepia(.75) saturate(1.65); }
+.account-box input { background-color:#0b0c0edb; font-size: 16px; padding: 12px 14px; border-radius: 4px; border-color: #ffffff36; }
 .account-box form > .relative { margin-block: 24px 18px; }
-.account-box form span.absolute { background: #10101b; color: #c4c3d5; font-size: 12px; }
-.account-box p:not([role]), .account-box a[href="/forgot-password"] { color: #b3b3c6; }
-.account-box a { color: var(--lilac); }
+.account-box form span.absolute { background:var(--ink); color: #c4c3d5; font-size: 12px; }
+.account-box p:not([role]), .account-box a[href="/forgot-password"] { color: #d0cfcf; }
+.account-box a { color: var(--accent); }
 .account-box input::placeholder { color: #87879c; }
-.account-box button.bg-white { background: var(--lilac); border-radius: 99px; font-size: 15px; font-weight: 650; padding: 14px; }
-.account-box button.bg-white:hover { background: #e3d9ff; }
+.account-box button.bg-white { background: var(--accent); border-radius: 4px; font-size: 15px; font-weight: 650; padding: 14px; }
+.account-box button.bg-white:hover { background: #ffd6ae; }
 @media (max-width: 800px) {
   .account-body { padding-inline: 0; justify-content: center; }
+  .account-box { background:#0a0b0dfa; }
   .account-page::before { height: 100%; background-position: center; background-size: cover; mask-image: linear-gradient(transparent, black 20%, black 70%, transparent); }
   .interior::before { width: 100%; opacity: .26; }
   .interior .page-title + p { font-size: 15px; }
   .interior[data-section="journal"] main form { padding: 20px; }
 }
+.interior[data-section="journal"] main a.group:hover h2 { color:var(--accent); }
+.interior[data-section="journal"] main :is(h2, p) { overflow-wrap:anywhere; }
+.interior[data-section="journal"] form textarea { min-height:18rem; background:transparent; padding:16px 0; border-inline:0; border-radius:0; }
+.interior[data-section="journal"] main form { padding-inline:clamp(15px,2vw,34px); }
+.interior main h1.record-title { font:400 clamp(40px,4.1vw,68px)/1.07 var(--display); letter-spacing:-.02em; }

@@ -12,11 +12,11 @@ import "./universe.css";
 const maps=["Earth"];
 const makeGlobe=(name,map)=>spinningPlanet(name,map,512);
 const stops=[
-  ["Earth","12,756 km","Equatorial diameter","Our view begins on the third planet from the Sun. From here, sunlight is already about eight minutes old.","/compare","Compare Earth with another planet"],
+  ["Earth","12,756 km","Equatorial diameter","Sunlight takes about eight minutes to reach Earth. Step outward to see where Earth sits between Venus and Mars.","/compare","Compare Earth with another planet"],
   ["Solar system","8 planets","Orbiting one star","The four rocky planets circle close to the Sun. Beyond the asteroid belt come Jupiter and Saturn, then the ice giants Uranus and Neptune.","/solar-system","Open the orbital simulator"],
-  ["Milky Way","100,000 ly","Approximate disk diameter","Look for the Sun in the disk, far from the bright centre. Our solar system is one of billions of stellar systems in this barred spiral galaxy.","/black-hole","Explore light near a black hole"],
-  ["Local Group","2.5 million ly","Distance to Andromeda","The Milky Way and Andromeda are the largest galaxies in our neighbourhood. Triangulum and dozens of smaller galaxies share the group.","/stargazing","Return to the sky map"],
-  ["Cosmic web","Filaments","Large-scale structure","Galaxies gather along enormous strands of matter. Clusters form at the intersections, leaving vast, sparsely populated voids in between.","/tonight","See tonight’s sky"],
+  ["Milky Way","100,000 ly","Approximate disk diameter","Find the dot marked Sun. At this scale, even Neptune’s orbit fits inside it.","/black-hole","Explore light near a black hole"],
+  ["Local Group","2.5 million ly","Distance to Andromeda","The light we see from Andromeda left it about 2.5 million years ago. The smaller spiral below it is Triangulum.","/stargazing","Return to the sky map"],
+  ["Cosmic web","Filaments","Large-scale structure","Look at the dark gaps between the strands. These are voids, where galaxies are few and far between.","/tonight","See tonight’s sky"],
 ];
 
 export default function Universe(){
@@ -57,7 +57,7 @@ export default function Universe(){
     drawExpanse(ctx,w,h,atlas,surfaces.Earth,c.level,c.seconds);
   }
   return <>
-    <div className="lab-board">
+    <div className="lab-board atlas-board">
       <div className="lab-stage">
         <Viewport draw={draw} fps={30} playing={playing} label={"Animated scale illustration of the "+name}/>
         <div className="lab-overlay"><span>0{index+1} / 05 · {name}</span>
@@ -72,14 +72,16 @@ export default function Universe(){
       </div>
       <aside className="lab-panel">
         <div aria-live="polite" className="universe-copy">
-          <p className="kicker">View 0{index+1}</p><h2>{name}</h2>
+          <h2>{name}</h2>
           <p>{description}</p>
           <div><strong>{measure}</strong><p>{caption}</p></div>
         </div>
-        <Slider label="Earth" display="Cosmic web" min={0} max={4} value={index} change={jump} ariaLabel="Scale" valueText={name}/>
-        <div className="lab-actions">
-          <button className="action" onClick={toggleTour}>{tour?"Stop tour":"Play tour"}</button>
-          <Link to={link} className="lab-text-link">{action}</Link>
+        <div className="atlas-controls">
+          <Slider label="Earth" display="Cosmic web" min={0} max={4} value={index} change={jump} ariaLabel="Scale" valueText={name}/>
+          <div className="lab-actions">
+            <button className="action" onClick={toggleTour}>{tour?"Stop tour":"Play tour"}</button>
+            <Link to={link} className="lab-text-link">{action}</Link>
+  </div>
         </div>
       </aside>
     </div>

@@ -1,3 +1,4 @@
+import { formatMissDistance } from "./distance";
 import FeedNotice from "../components/FeedNotice";
 import { useEffect, useMemo, useState } from "react";
 import { getAsteroids } from "../api/space";
@@ -15,13 +16,6 @@ const formatDate = (value) =>
 const fmt = (n, decimals = 2) =>
   n != null ? Number(n).toFixed(decimals) : "—";
 
-const fmtKm = (n) => {
-  const num = Number(n);
-  if (isNaN(num)) return "—";
-  return num >= 1000
-    ? `${(num / 1000).toFixed(2)} M km`
-    : `${num.toFixed(0)} km`;
-};
 
 /** Extract flat asteroid list from NASA NeoWs response */
 const parseNeos = (data) => {
@@ -43,49 +37,6 @@ const parseNeos = (data) => {
       );
       return distA - distB;
     });
-};
-
-const getThreatLevel = (asteroid) => {
-  const hazardous = asteroid.is_potentially_hazardous_asteroid;
-  const missKm = Number(
-    asteroid.close_approach_data?.[0]?.miss_distance?.kilometers || Infinity,
-  );
-  const diamKm =
-    (Number(
-      asteroid.estimated_diameter?.kilometers?.estimated_diameter_max || 0,
-    ) +
-      Number(
-        asteroid.estimated_diameter?.kilometers?.estimated_diameter_min || 0,
-      )) /
-    2;
-
-  if (hazardous && missKm < 1_000_000)
-    return {
-      label: "High",
-      color: "text-red-400",
-      bg: "bg-red-500/15 border-red-500/30",
-      dot: "bg-red-400",
-    };
-  if (hazardous)
-    return {
-      label: "Elevated",
-      color: "text-orange-400",
-      bg: "bg-orange-500/12 border-orange-500/25",
-      dot: "bg-orange-400",
-    };
-  if (diamKm > 0.5)
-    return {
-      label: "Monitor",
-      color: "text-amber-400",
-      bg: "bg-amber-500/10 border-amber-500/20",
-      dot: "bg-amber-400",
-    };
-  return {
-    label: "Safe",
-    color: "text-emerald-400",
-    bg: "bg-emerald-500/8 border-emerald-500/18",
-    dot: "bg-emerald-400",
-  };
 };
 
 const Skeleton = () => (
@@ -111,43 +62,31 @@ const AsteroidCard = ({ asteroid, onClick }) => {
   const missKm = approach.miss_distance?.kilometers;
   const missAu = approach.miss_distance?.astronomical;
   const velocity = approach.relative_velocity?.kilometers_per_hour;
-  const threat = getThreatLevel(asteroid);
 
   return (
     <button
       type="button"
       onClick={() => onClick(asteroid)}
-      className={`group w-full overflow-hidden rounded-2xl border text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,0.4)] ${threat.bg}`}
+      className="asteroid-row group"
     >
-      <div className="flex flex-wrap items-center gap-4 px-5 py-4 sm:flex-nowrap">
-        {/* threat dot */}
-        <div className="flex shrink-0 flex-col items-center gap-1.5">
-          <span
-            className={`h-2.5 w-2.5 rounded-full ${threat.dot}`}
-          />
-          <span
-            className={`text-[9px] font-semibold uppercase tracking-widest ${threat.color}`}
-          >
-            {threat.label}
-          </span>
-        </div>
+      <div className="asteroid-body">
 
-        {/* name + approach date */}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-mono text-sm font-semibold text-white">
+          <p className="text-lg font-semibold text-white">
             {asteroid.name}
           </p>
           <p className="mt-0.5 text-xs text-zinc-500">
-            Closest approach: {formatDate(approach.close_approach_date)}
+            {formatDate(approach.close_approach_date)}
+            {asteroid.is_potentially_hazardous_asteroid && <span className="block mt-1 text-amber-300">Potentially hazardous</span>}
           </p>
         </div>
 
         {/* stats row */}
-        <div className="flex shrink-0 flex-wrap gap-x-6 gap-y-1 text-right">
+        <div className="asteroid-measures">
           <div>
-            <p className="font-mono text-xs text-zinc-400">{fmtKm(missKm)}</p>
+            <p className="font-mono text-xs text-zinc-400">{formatMissDistance(missKm)}</p>
             <p className="text-[10px] uppercase tracking-widest text-zinc-600">
-              Miss dist.
+              Miss distance
             </p>
           </div>
           <div>
@@ -155,7 +94,7 @@ const AsteroidCard = ({ asteroid, onClick }) => {
               {fmt(missAu, 4)} AU
             </p>
             <p className="text-[10px] uppercase tracking-widest text-zinc-600">
-              Astronomical
+              Distance in AU
             </p>
           </div>
           <div>
@@ -189,12 +128,11 @@ const DetailModal = ({ asteroid, onClose }) => {
 
   const approach = asteroid.close_approach_data?.[0] || {};
   const diam = asteroid.estimated_diameter || {};
-  const threat = getThreatLevel(asteroid);
 
   const stats = [
     {
       label: "Miss Distance",
-      value: fmtKm(approach.miss_distance?.kilometers),
+      value: formatMissDistance(approach.miss_distance?.kilometers),
       sub: `${fmt(approach.miss_distance?.astronomical, 4)} AU`,
     },
     {
@@ -235,10 +173,11 @@ const DetailModal = ({ asteroid, onClose }) => {
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-md"
       role="dialog"
+      aria-label={asteroid.name}
       aria-modal="true"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-950 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+      <div className="relative max-h-full w-full max-w-2xl overflow-y-auto rounded-lg border border-white/10 bg-zinc-950 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
         {/* close */}
         <button
           type="button"
@@ -250,21 +189,9 @@ const DetailModal = ({ asteroid, onClose }) => {
         </button>
 
         {/* header */}
-        <div className={`border-b border-white/8 px-6 py-5 ${threat.bg}`}>
-          <div className="flex items-center gap-3 pr-12">
-            <span className={`h-3 w-3 rounded-full ${threat.dot}`} />
-            <span
-              className={`text-xs font-semibold uppercase tracking-widest ${threat.color}`}
-            >
-              {threat.label} threat level
-            </span>
-            {asteroid.is_potentially_hazardous_asteroid && (
-              <span className="ml-auto rounded-full border border-red-500/30 bg-red-500/15 px-3 py-0.5 text-xs font-medium text-red-300">
-                Potentially Hazardous
-              </span>
-            )}
-          </div>
-          <h2 className="mt-3 font-mono text-2xl font-bold text-white">
+        <div className="border-b border-white/10 px-6 py-5 pr-16">
+          {asteroid.is_potentially_hazardous_asteroid && <span className="text-sm text-amber-300">Potentially hazardous</span>}
+          <h2 className="mt-3 text-2xl font-semibold text-white">
             {asteroid.name}
           </h2>
           <p className="mt-1 text-sm text-zinc-400">
@@ -372,7 +299,7 @@ const Asteroids = () => {
 
           {/* Summary stats */}
           {!loading && !error && (
-            <div className="grid grid-cols-3 gap-3 text-center lg:grid-cols-1 lg:text-right">
+            <div className="grid grid-cols-3 gap-4 text-center">
               <div>
                 <p className="font-mono text-3xl font-light text-white">
                   {neos.length}
@@ -396,7 +323,7 @@ const Asteroids = () => {
                   {neos.length - hazardousCount}
                 </p>
                 <p className="text-[10px] uppercase tracking-widest text-zinc-600">
-                  Classified safe
+                  Other objects
                 </p>
               </div>
             </div>
@@ -404,12 +331,13 @@ const Asteroids = () => {
         </div>
 
         {!loading && (
-          <div className="mb-6 flex flex-wrap items-center gap-3">
+          <div className="asteroid-filters mb-6 flex flex-wrap items-center gap-3">
             {/* text search */}
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search asteroids by name"
               placeholder="Search by name…"
               className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-white/40 transition-colors"
             />
@@ -417,12 +345,13 @@ const Asteroids = () => {
             {/* filter pills */}
             {[
               { key: "all", label: "All" },
-              { key: "hazardous", label: "⚠ Hazardous only" },
-              { key: "safe", label: "✓ Safe only" },
+              { key: "hazardous", label: "Potentially hazardous" },
+              { key: "safe", label: "Other objects" },
             ].map(({ key, label }) => (
               <button
                 key={key}
                 type="button"
+                aria-pressed={filter === key}
                 onClick={() => setFilter(key)}
                 className={`rounded-full border px-4 py-2 text-sm transition-colors ${
                   filter === key
@@ -442,26 +371,10 @@ const Asteroids = () => {
 
         {error && <FeedNotice>{error}</FeedNotice>}
 
-        {!loading && !error && (
-          <div className="mb-5 flex flex-wrap gap-4 text-xs text-zinc-500">
-            {[
-              { dot: "bg-red-400", label: "High — hazardous, within 1M km" },
-              { dot: "bg-orange-400", label: "Elevated — hazardous" },
-              { dot: "bg-amber-400", label: "Monitor — large (>0.5 km)" },
-              { dot: "bg-emerald-400", label: "Safe" },
-            ].map(({ dot, label }) => (
-              <span key={label} className="flex items-center gap-1.5">
-                <span className={`h-2 w-2 rounded-full ${dot}`} />
-                {label}
-              </span>
-            ))}
-          </div>
-        )}
-
         {loading ? (
           <Skeleton />
         ) : error ? null : filtered.length ? (
-          <div className="space-y-2.5">
+          <div className="border-b border-white/15">
             {filtered.map((asteroid) => (
               <AsteroidCard
                 key={asteroid.id}

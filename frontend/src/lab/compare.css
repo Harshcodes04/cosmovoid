@@ -6,8 +6,15 @@
 .compare-board .lab-panel h2 { font-size:44px; margin:5px 0; }
 .compare-table { width:100%; font-size:clamp(11px,.93vw,14px); font-variant-numeric:tabular-nums; }
 .compare-table :is(th,td) { text-align:left; font-weight:500; padding:12px 0; border-bottom:var(--hairline); }
-.compare-table th { color:var(--lilac); }
+.compare-table th { color:var(--accent); }
 .compare-table th:nth-child(2) { text-align:center; color:var(--muted); padding-inline:3px; }
 .compare-table :is(th,td):last-child { text-align:right; }
 @media(max-width:900px) { .compare-board { grid-template-columns:1fr; } .compare-table { font-size:clamp(11px,3vw,14px); } }
 @media(max-width:380px) { .lab .compare-board .lab-panel { padding:16px 12px; } .compare-pair { gap:4px; } }
+.compare-view { display:flex; min-width:0; flex-direction:column; background:#08090c; }
+.compare-view .lab-stage { flex:1; }
+.compare-pair { padding:12px clamp(10px,3vw,48px); border-bottom:var(--hairline); }
+.lab .compare-pair select { text-align:center; border:0; font-size:16px; color:var(--paper); background:transparent; }
+.lab .compare-pair option { background:var(--ink); }
+.lab .compare-board .lab-panel h2 { font:400 clamp(56px,5vw,88px)/1 var(--display); }
+@media(max-width:480px){ .lab .compare-pair select { font-size:14px; padding-inline:2px; } }

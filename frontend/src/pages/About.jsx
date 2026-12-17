@@ -1,118 +1,56 @@
-import {
-  FaBookOpen,
-  FaGlobeAsia,
-  FaRegCompass,
-  FaSatellite,
-} from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { useLunarMap } from "../sky/useLunarMap";
+import LunarDisc from "../sky/LunarDisc";
+import "./about.css";
 
-const pillars = [
-  {
-    Icon: FaSatellite,
-    label: "Spaceflight",
-    title: "Follow a launch",
-    to: "/launches",
-    copy: "Look up launch windows, launch sites and mission objectives. Schedules can shift as teams prepare for flight.",
-  },
-  {
-    Icon: FaGlobeAsia,
-    label: "NASA imagery",
-    title: "Browse the archive",
-    to: "/gallery",
-    copy: "Open the Astronomy Picture of the Day or look up photographs of a particular planet, galaxy or spacecraft.",
-  },
-  {
-    Icon: FaBookOpen,
-    label: "Field notes",
-    title: "Keep an observation journal",
-    to: "/journal",
-    copy: "Sign in to record where you went, what you saw and which details you want to look for next time.",
-  },
-];
+const phases = [45, 90, 135, 180, 225, 270, 315];
 
-const stats = [
-  ["Sky calculations", "Astronomy Engine"],
-  ["Cloud forecasts", "Open-Meteo"],
-  ["Mission data", "Launch Library 2"],
-];
-
-const About = () => {
+function MoonSequence() {
+  const lunarMap = useLunarMap(280);
   return (
-    <main className="min-h-screen px-6 pt-6 pb-16 md:px-12 lg:px-20 max-w-5xl mx-auto selection:bg-zinc-800 selection:text-white">
-      {/* Narrative Hero */}
-      <section className="max-w-2xl mt-4 mb-12">
-        <p className="text-[var(--lilac)] font-medium mb-4">About Cosmovoid</p>
-        <h1 className="text-4xl sm:text-5xl text-white font-bold tracking-tight mb-8">
-          A quiet place to watch <em>the universe.</em>
-        </h1>
-        <div className="text-zinc-400 space-y-5 text-sm sm:text-base leading-relaxed">
-          <p>
-            Cosmovoid is an independent astronomy website for people who want to know
-            what they can see from home. Start with the <Link className="underline" to="/tonight">local sky map</Link> to
-            find a bright planet or use the <Link className="underline" to="/events">astronomy calendar</Link> to plan a night around a meteor shower.
-          </p>
-          <p>
-            All eight interactive tools are free to use without an account. You can
-            compare planets, trace the path of the space station or travel from Earth
-            to the cosmic web in the <Link className="underline" to="/universe">Universe Explorer</Link>.
-          </p>
-        </div>
-        <div className="flex gap-6 mt-12"></div>
-      </section>
+    <figure className="moon-sequence">
+      <div role="img" aria-label="Seven views of the Moon from waxing crescent through full Moon to waning crescent">
+        {phases.map(angle => (
+          <LunarDisc key={angle} lunarMap={lunarMap} size={280} angle={angle}
+            fraction={(1 - Math.cos(angle * Math.PI / 180)) / 2} />
+        ))}
+      </div>
+      <figcaption>
+        <span>Lunar phases · North up</span>
+        <a href="https://svs.gsfc.nasa.gov/4720/">Map by NASA SVS / LROC</a>
+      </figcaption>
+    </figure>
+  );
+}
 
-      {/* Structural Info */}
-      <section className="border-t border-zinc-800/60 pt-10 pb-12 grid md:grid-cols-[1fr_minmax(250px,300px)] gap-12 md:gap-16 items-start">
+export default function About() {
+  return (
+    <main className="about wrap">
+      <header>
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6">
-            Where the numbers come from
-          </h2>
-          <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-            Your browser calculates the positions of the Sun, Moon and planets.
-            Weather forecasts help narrow down a good time to observe. The{" "}
-            <Link className="underline" to="/iss">ISS tracker</Link> uses the latest available orbital data
-            to estimate the station’s position each second.
-          </p>
+          <p className="kicker">About Cosmovoid</p>
+          <h1 className="page-title">What can you see from home?</h1>
         </div>
-
-        <ul className="space-y-4 text-sm w-full">
-          {stats.map(([label, value]) => (
-            <li
-              key={label}
-              className="flex justify-between items-end border-b border-zinc-800/40 pb-3"
-            >
-              <span className="text-zinc-500 pr-4 font-medium">{label}</span>
-              <span className="text-white text-right font-medium">{value}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Capabilities */}
-      <section className="border-t border-zinc-800/60 pt-10">
-        <h2 className="text-2xl sm:text-3xl font-bold text-white mb-8">
-          More ways to explore
-        </h2>
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-10 gap-y-12">
-          {pillars.map((pillar) => (
-            <article key={pillar.title} className="group">
-              <div className="text-[var(--lilac)] mb-5 transition-colors group-hover:text-blue-400">
-                <pillar.Icon className="size-6" />
-              </div>
-              <p className="text-[var(--lilac)] font-medium text-xs mb-3">
-                {pillar.label}
-              </p>
-              <h3 className="text-white text-lg font-bold mb-3">
-                <Link to={pillar.to} className="hover:underline">{pillar.title}</Link>
-              </h3>
-              <p className="text-zinc-500 text-sm leading-relaxed">
-                {pillar.copy}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
+        <p>Cosmovoid is an independent guide to the night sky. Its eight interactive tools are free to use without an account.</p>
+      </header>
+      <MoonSequence />
+      <div className="about-copy">
+        <article>
+          <h2>Two nights at the same window</h2>
+          <p>Find the Moon tonight. Where does the bright edge end? Pick a landmark below it, like a chimney or a tree. Come back tomorrow at the same time and see what’s changed.</p>
+          <p>If the Moon is below the horizon, open <Link to="/tonight">tonight’s sky</Link> and look for a bright planet instead. You can keep a private <Link to="/journal">observation journal</Link> when you sign in, or use the <Link to="/events">sky calendar</Link> to plan your next night out.</p>
+          <p>For a wider view, follow a <Link to="/launches">rocket launch</Link>, look through <Link to="/gallery">NASA’s image archive</Link> or travel from Earth to the cosmic web in the <Link to="/universe">Universe Explorer</Link>.</p>
+        </article>
+        <aside>
+          <h2>Behind the numbers</h2>
+          <p>Your browser calculates the positions of the Sun, Moon and planets. The <Link to="/iss">ISS tracker</Link> uses the latest available orbital data to estimate the station’s position each second.</p>
+          <dl>
+            <div><dt>Sky calculations</dt><dd>Astronomy Engine</dd></div>
+            <div><dt>Cloud forecasts</dt><dd>Open-Meteo</dd></div>
+            <div><dt>Mission data</dt><dd>Launch Library 2</dd></div>
+          </dl>
+        </aside>
+      </div>
     </main>
   );
-};
-
-export default About;
+}

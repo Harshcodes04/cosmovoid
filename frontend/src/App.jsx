@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 import Navbar from "./components/NavBar";
 import { useAuth } from "./context/useAuth";
 import { updateMetadata } from "./seo.mjs";
+import "./pages/collections.css";
 
 export default function App() {
   const { pathname, hash } = useLocation();

@@ -359,14 +359,14 @@ const RocketDetails = () => {
               strokeLinejoin="round"
             />
           </svg>
-          SpaceX Fleet
+          Rocket catalogue
         </Link>
 
         {/* title row */}
         <div className="mt-5 mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-4xl font-light tracking-tight text-white sm:text-5xl">
+              <h1 className="record-title">
                 {rocket.name}
               </h1>
               <span

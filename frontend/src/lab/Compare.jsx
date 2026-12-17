@@ -36,7 +36,7 @@ export default function Compare(){
     const radius=Math.min((h-150)*.45, w*.205/Math.max(...extents));
     for(const [i,name] of names.entries()){
       const x=w*(i ? .74 : .26), y=h*.49, r=sizes[i]*radius;
-      glow(ctx,x,y,r*1.5,planets[pair[i]][2]+"55");
+      glow(ctx,x,y,r*1.16,planets[pair[i]][2]+"36");
       portrait(ctx,surfaces[name]?.(elapsed.current),x,y,r,pair[i]);
       const base=y+radius+30;
       label(ctx,x,base,name,"#faf9ff",w<460?14:18);
@@ -45,6 +45,13 @@ export default function Compare(){
   }
   return <>
     <div className="lab-board compare-board">
+      <div className="compare-view">
+        <div className="compare-pair">
+          {pair.map((id,i)=><select key={i} aria-label={i?"Right planet":"Left planet"} value={id} onChange={e=>choose(i,+e.target.value)}>
+            {planets.map(([planet],index)=><option value={index} key={planet}>{planet}</option>)}
+          </select>)}
+          <button aria-label="Swap planets" onClick={()=>setPair([pair[1],pair[0]])}><LuArrowLeftRight/></button>
+        </div>
       <div className="lab-stage">
         <Viewport draw={draw} fps={24} playing={play} label={names.join(" and ")+(scaled?" at relative scale":" at equal size")}/>
         <div className="lab-overlay">
@@ -58,15 +65,11 @@ export default function Compare(){
           </div>
         </div>
       </div>
+      </div>
       <aside className="lab-panel">
-        <div className="compare-pair">
-          {pair.map((id,i)=><select key={i} aria-label={i?"Right planet":"Left planet"} value={id} onChange={e=>choose(i,+e.target.value)}>
-            {planets.map(([planet],index)=><option value={index} key={planet}>{planet}</option>)}
-          </select>)}
-          <button aria-label="Swap planets" onClick={()=>setPair([pair[1],pair[0]])}><LuArrowLeftRight/></button>
-        </div>
-        <div aria-live="polite"><p className="kicker">Diameter ratio</p><h2>{ratio.toFixed(2)}×</h2>
-          <p>{names[larger]} is {ratio.toFixed(2)} times as wide as {names[1-larger]}.</p>
+
+        <div aria-live="polite"><p className="kicker">{names[larger]} / {names[1-larger]}</p><h2>{ratio.toFixed(2)}×</h2>
+          <p>Measured across the equator, without rings.</p>
         </div>
         <table className="compare-table">
           <thead><tr><th scope="col">{names[0]}</th><th scope="col">Measure</th><th scope="col">{names[1]}</th></tr></thead>
@@ -79,6 +82,6 @@ export default function Compare(){
         <Link to="/solar-system" className="lab-text-link">See all eight orbits</Link>
       </aside>
     </div>
-    <div className="lab-caption"><span>Equatorial diameters exclude rings. Solar distances are averages in millions. Orbits use Earth days. Spin is illustrative. <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">NASA Planetary Fact Sheet</a></span><span><Credit/></span></div>
+    <div className="lab-caption"><span>M means million. The table uses average distances from the Sun and Earth days for each orbit. Spin is illustrative. <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">NASA Planetary Fact Sheet</a></span><span><Credit/></span></div>
   </>;
 }

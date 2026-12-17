@@ -1,5 +1,5 @@
 .lunar {
-  background: radial-gradient(ellipse at 27% 48%, #28233c 0, #100f1c 32%, transparent 66%), #090912;
+  background: radial-gradient(ellipse at 27% 48%, #292b30 0, #151619 32%, transparent 66%), #0f1012;
   border-block: var(--hairline);
 }
 .moon-inner { display: grid; grid-template-columns: 48% 1fr; align-items: center; gap: 4%; padding-block: clamp(66px, 7vw, 130px); }
@@ -7,7 +7,7 @@
 .lunar canvas { border-radius: 50%; width: min(75%, 375px); box-shadow: 0 0 65px #afa2ff1a, 0 0 0 1px #d8d2ff17; background: #10101a; }
 .lunar figcaption { font-size: 11px; color: #a7a6bd; }
 .lunar figcaption a:hover { color: white; text-decoration: underline; }
-.lunar h2, .light-time h2 { font-size: clamp(38px, 4.2vw, 80px); font-weight: 480; line-height: 1.12; letter-spacing: -.055em; margin: 16px 0; }
+.lunar h2, .light-time h2 { font:400 clamp(46px,5vw,90px)/1.05 var(--display); letter-spacing:-.028em; margin: 16px 0; }
 .moon-time, .light-time h2 + p { color: var(--muted); font-size: 16px; line-height: 1.7; }
 .lunar dl { display: flex; gap: 12%; margin-block: 36px; }
 .lunar dt, .trip p { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
@@ -19,8 +19,8 @@
 .moon-controls input { height: 43px; max-width: 158px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .light-time { border-top: var(--hairline); padding-block: clamp(62px, 7vw, 132px); }
 .planet-picker { display: grid; grid-template-columns: repeat(9, 1fr); margin: 48px 0; gap: 8px; }
-.planet-picker button { display: grid; justify-items: center; gap: 23px; font-size: 14px; text-align: center; padding: 23px 0; color: var(--muted); border: 1px solid transparent; border-radius: 18px; transition: background .25s; }
-.planet-picker [aria-pressed=true] { background: #b59fff0c; border-color: #c9baff70; color: white; }
+.planet-picker button { display: grid; justify-items: center; gap: 23px; font-size: 14px; text-align: center; padding: 23px 0; color: var(--muted); border: 1px solid transparent; border-radius:4px; transition: background .25s; }
+.planet-picker [aria-pressed=true] { background: #ffaf7708; border-color: #ffaf7780; color: white; }
 .globe {
   width: clamp(35px, 4.6vw, 90px);
   aspect-ratio: 1;
@@ -47,10 +47,10 @@
 .trip { display: flex; gap: 5%; align-items: center; justify-content: space-between; }
 .trip > div:last-child { text-align: right; }
 .trip strong { font-size: clamp(22px, 2.5vw, 42px); font-weight: 480; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.light-path { flex: 1; height: 1px; background: linear-gradient(90deg, #736790, #cfbdf9); }
+.light-path { flex: 1; height: 1px; background: linear-gradient(90deg, #997458, #ffd4a4); }
 .light-path span { display:block; width:100%; height:1px; position:relative; animation:transmit 1.8s cubic-bezier(.22,.5,.27,1); }
 .light-path span::before { content:""; position:absolute; right:0; width:22%; height:2px; background:linear-gradient(90deg,transparent,#fff); animation:trail 1.8s ease-out both; }
-.light-path span::after { content:""; position:absolute; right:0; width:7px; height:7px; top:-3px; background:white; border-radius:50%; box-shadow:0 0 14px 4px #b899ff96; }
+.light-path span::after { content:""; position:absolute; right:0; width:7px; height:7px; top:-3px; background:white; border-radius:50%; box-shadow:0 0 14px 4px #ffaf7796; }
 @keyframes transmit { from { transform:translateX(-99%); } }
 @keyframes trail { 0%,100% { opacity:0; } 25%,60% { opacity:1; } }
 [data-motion="off"] .light-path span::before { display:none; }

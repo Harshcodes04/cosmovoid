@@ -1,8 +1,9 @@
-import { createElement, lazy, Suspense } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { LuArrowUpRight } from "react-icons/lu";
 import { tools } from "./tools";
 import { useHydrated } from "../useHydrated";
+import ToolSketch from "./ToolSketch";
 import Guide from "./Guide";
 import "./lab.css";
 
@@ -19,8 +20,8 @@ const views = {
 
 export function LabLinks() {
   return <div className="lab-links">
-    {tools.map(({path, name, hint, icon}) => <Link to={path} key={path}>
-      {createElement(icon)}<span><strong>{name}</strong><small>{hint}</small></span><LuArrowUpRight/>
+    {tools.map(({path, name, hint}) => <Link to={path} key={path}>
+      <ToolSketch path={path}/><span><strong>{name}</strong><small>{hint}</small></span><LuArrowUpRight/>
     </Link>)}
   </div>;
 }
@@ -49,16 +50,18 @@ export default function Lab({tool}) {
   const loading = <div role="status" className="lab-wait">Preparing {tool.name.toLowerCase()}…</div>;
   return <main className="lab wrap">
     <div className="lab-top">
-      <h1>{tool.title} <em>{tool.accent}</em></h1>
-      <select className="lab-switch" aria-label="Switch tool" value={tool.path} onChange={e=>navigate(e.target.value)}>
-        {tools.map(({path,name})=><option key={path} value={path}>{name}</option>)}
-      </select>
-      <nav aria-label="Interactive tools">{tools.map(({path,name,icon}) =>
-        <NavLink key={path} to={path}>{createElement(icon)}{name}</NavLink>)}</nav>
+      <h1>{tool.title} {tool.accent}</h1>
+      <label className="lab-switch">
+        <span>Switch tool</span>
+        <select aria-label="Switch tool" value={tool.path} onChange={e=>navigate(e.target.value)}>
+          {tools.map(({path,name})=><option key={path} value={path}>{name}</option>)}
+        </select>
+      </label>
     </div>
     <Suspense fallback={loading}>
       {hydrated ? <View key={tool.path} historyMode={tool.path==="/time-machine"} /> : loading}
     </Suspense>
     <Guide path={tool.path} />
+    <LabLinks />
   </main>;
 }

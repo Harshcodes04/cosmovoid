@@ -116,7 +116,7 @@ const JournalDetails = () => {
                 ) : null}
               </div>
 
-              <h1 className="mt-5 text-4xl font-light tracking-[-0.06em] text-white sm:text-5xl">
+              <h1 className="record-title mt-5">
                 {entry.title}
               </h1>
 

@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { TimeControls, PastPositions } from "./TimeControls";
 import { firstDay, lastDay, isoDay } from "./timeTravel";
 import { portrait } from "./portrait";
@@ -17,7 +18,11 @@ const fmt = new Intl.DateTimeFormat("en-GB",{ year:"numeric", month:"short", day
 const makeImage = (name, map) => spinningPlanet(name, map, 184);
 
 export default function Solar({historyMode = false}) {
-  const [selected, select] = useState(2);
+  const [params] = useSearchParams();
+  const [selected, select] = useState(() => {
+    const requested = names.indexOf(params.get("planet"));
+    return requested < 0 ? names.indexOf("Earth") : requested;
+  });
   const [start] = useState(()=>historyMode ? Date.parse(isoDay(Date.now())) : Date.now());
   const [epoch, setEpoch] = useState(start);
   const [reverse, setReverse] = useState(false);
@@ -167,6 +172,9 @@ export default function Solar({historyMode = false}) {
   }
   function magnify(by) {setZoom(z=>clamp(z+by,.6,4));}
   return <>
+    {historyMode && <section className="date-strip" aria-label="Time machine controls">
+      <TimeControls time={time} jump={jump} reverse={reverse} setReverse={setReverse} pause={()=>setPlay(false)}/>
+    </section>}
     <div className="lab-board">
       <div className="lab-stage">
         <Viewport label="3D solar orbits. Drag or use arrow keys to rotate. Use plus or minus to zoom." draw={draw} playing={play} onZoom={magnify}
@@ -191,7 +199,6 @@ export default function Solar({historyMode = false}) {
         </div>
       </div>
       <aside className={historyMode?"lab-panel time-panel":"lab-panel"}>
-        {historyMode && <TimeControls time={time} jump={jump} reverse={reverse} setReverse={setReverse} pause={()=>setPlay(false)}/>}
         <div className="lab-planet"><canvas aria-hidden="true" ref={preview} width="200" height="200" style={{width:88}} /><div><p className="kicker">Planet 0{selected+1}</p><h2>{name}</h2></div></div>
         <div className="lab-split">
           <select aria-label="Planet" value={selected} onChange={e=>select(+e.target.value)}>
@@ -199,11 +206,11 @@ export default function Solar({historyMode = false}) {
           </select>
           <button aria-pressed={focus} onClick={()=>{setFocus(!focus);setZoom(focus ? 1 : 2.4);}}>{focus?"Sun view":"Follow planet"}</button>
         </div>
-        {!historyMode && <Metrics items={[["From Sun",sunDistance.toFixed(2)+" AU"],["Orbit",period.toLocaleString("en-US")+" days"],
-          ["From Earth",name === "Earth" ? "Home" : (GeoVector(name,new Date(time),false).Length()*KM_PER_AU/1e6).toFixed(1)+"M km"],
+        {!historyMode && <Metrics items={[["Distance from Sun",sunDistance.toFixed(2)+" AU"],["Orbit",period.toLocaleString("en-US")+" days"],
+          ["Distance from Earth",name === "Earth" ? "Home" : (GeoVector(name,new Date(time),false).Length()*KM_PER_AU/1e6).toFixed(1)+"M km"],
           ["Zoom",zoom.toFixed(2)+"×"]]}/>}
         {!historyMode && <Slider label="Orbit tilt" display={Math.round(tilt)+"°"} min={5} max={90} value={tilt} change={setTilt}/>}
-        <Slider label="Time speed" display={speed+(speed===1?" day / sec":" days / sec")} min={1} max={100} value={speed} change={setSpeed}/>
+        <Slider label="Playback speed" display={speed+(speed===1?" day / sec":" days / sec")} min={1} max={100} value={speed} change={setSpeed}/>
         <div className="lab-actions"><button className="action solar-panel-play" onClick={togglePlay}>{play?<LuPause/>:<LuPlay/>}{play?"Pause":"Play"}</button>
           <button aria-pressed={rotate} onClick={()=>setRotate(v=>!v)}>Auto-rotate</button></div>
       </aside>

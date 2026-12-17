@@ -1,3 +1,4 @@
+import { formatMissDistance } from "./distance";
 import { sections } from "../sections";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -40,20 +41,11 @@ const neos = (p) => {
 
 const quickLinks = sections.slice(0, 7);
 
-const Box = ({ children, className = "", variant = "gray" }) => {
-  const styles = {
-    black: "bg-zinc-950/80 border-white/10",
-    gray: "bg-zinc-950 border-zinc-800",
-    blue: "bg-zinc-950/80 border-white/10",
-  };
-  return (
-    <div
-      className={`border rounded-2xl ${styles[variant]} p-6 lg:p-8 ${className}`}
-    >
-      {children}
-    </div>
-  );
-};
+const Box = ({ children, className = "" }) => (
+  <section className={`border-t border-white/20 py-7 min-w-0 ${className}`}>
+    {children}
+  </section>
+);
 
 const SectionTitle = ({ title }) => (
   <div className="mb-6">
@@ -109,7 +101,7 @@ const Dashboard = () => {
         (r) => !ok(r),
       ).length;
       if (fails === 6)
-        setError("Mission Control could not reach its data feeds right now.");
+        setError("The dashboard feeds are temporarily unavailable.");
       else if (fails > 0) setError("Some panels are temporarily offline.");
       setLoading(false);
     })();
@@ -123,27 +115,27 @@ const Dashboard = () => {
   const newsItems = snap.news.slice(0, 4);
   const watchlist = snap.asteroids.slice(0, 4);
   const apodText = snap.apod?.explanation || "";
-  const apodLong = apodText.length > 250;
+  const apodLong = apodText.length > 500;
 
   return (
     <>
       <main className="min-h-screen px-6 pt-6 pb-20 md:px-10 lg:px-14 xl:px-20 max-w-[1400px] mx-auto selection:bg-zinc-800 selection:text-white font-sans">
         {/* HERO */}
         <section className="mb-12">
-          <h1 className="page-title">Mission <em>control</em></h1>
+          <h1 className="page-title">Your dashboard</h1>
           <p className="mt-4 text-zinc-300">Welcome back, {name}.</p>
           {error && (
-            <p className="text-xs text-red-400 mb-6 font-mono">[!] {error}</p>
+            <p className="text-xs text-red-400 mb-6 font-mono">{error}</p>
           )}
         </section>
 
         {/* SYMMETRIC GRID LAYOUT */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <Box className="lg:col-span-2" variant="black">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-4 items-start">
+          <Box className="lg:col-span-2">
             <SectionTitle title="Astronomy Picture of the Day" />
-            <div className="flex flex-col lg:flex-row gap-8 lg:h-[380px]">
+            <div className="flex flex-col lg:flex-row gap-8 lg:min-h-[350px]">
               {/* Media Block (Left) */}
-              <div className="flex-shrink-0 lg:w-[50%] xl:w-[60%] h-64 lg:h-full">
+              <div className="flex-shrink-0 lg:w-[50%] xl:w-[56%] h-64 lg:h-[375px]">
                 {loading ? (
                   <div className="h-full w-full border border-dashed border-zinc-800 flex items-center justify-center bg-zinc-950">
                     <Loader />
@@ -193,15 +185,15 @@ const Dashboard = () => {
                   <Loader />
                 ) : (
                   <>
-                    <h3 className="text-zinc-100 font-medium mb-4 text-lg tracking-wide">
-                      {snap.apod?.title || "Awaiting NASA feed"}
+                    <h3 className="dashboard-feature mb-4">
+                      {snap.apod?.title || "Picture unavailable"}
                     </h3>
-                    <p className="text-sm text-zinc-400 leading-relaxed font-serif tracking-wide">
+                    <p className="text-base text-zinc-300 leading-relaxed">
                       {apodText
                         ? apodExpanded
                           ? apodText
                           : trim(apodText, 500)
-                        : "Sky story pending."}
+                        : "No description is available."}
                     </p>
                     {apodLong && (
                       <button
@@ -217,7 +209,7 @@ const Dashboard = () => {
             </div>
           </Box>
 
-          <Box variant="blue" className="h-full">
+          <Box className="h-full">
             <SectionTitle title="Launches" />
             <div className="space-y-8">
               <div>
@@ -273,17 +265,15 @@ const Dashboard = () => {
             </div>
           </Box>
 
-          <Box variant="gray" className="h-full">
-            <SectionTitle title="Asteroids closest to earth today" />
+          <Box className="h-full">
+            <SectionTitle title="Near Earth today" />
             <div className="space-y-5">
               {loading ? (
                 <Loader />
               ) : watchlist.length ? (
                 watchlist.map((a) => {
                   const hazard = a.is_potentially_hazardous_asteroid;
-                  const miss = Number(
-                    a.close_approach_data?.[0]?.miss_distance?.kilometers || 0,
-                  ).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+                  const miss = formatMissDistance(a.close_approach_data?.[0]?.miss_distance?.kilometers);
 
                   return (
                     <div
@@ -296,10 +286,10 @@ const Dashboard = () => {
                         {a.name}
                       </p>
                       <p className="text-xs text-zinc-400 mt-1 font-mono">
-                        dist: {miss}km
+                        {miss}
                         {hazard && (
                           <span className="text-red-500 ml-3 uppercase tracking-widest text-[10px]">
-                            Hazard
+                            Potentially hazardous
                           </span>
                         )}
                       </p>
@@ -308,7 +298,7 @@ const Dashboard = () => {
                 })
               ) : (
                 <p className="text-xs text-zinc-400 font-mono">
-                  No imminent data.
+                  No close approaches to show.
                 </p>
               )}
             </div>
@@ -322,8 +312,8 @@ const Dashboard = () => {
             </div>
           </Box>
 
-          <Box variant="gray" className="h-full">
-            <SectionTitle title="Fresh Space News" />
+          <Box className="h-full">
+            <SectionTitle title="Latest space news" />
             <div className="flex flex-col gap-6">
               {loading ? (
                 <Loader />
@@ -365,7 +355,7 @@ const Dashboard = () => {
             </div>
           </Box>
 
-          <Box variant="blue" className="h-full">
+          <Box className="h-full">
             <SectionTitle title="Explore" />
             <div className="grid sm:grid-cols-2 gap-3">
               {quickLinks.map((l) => (
@@ -374,7 +364,7 @@ const Dashboard = () => {
                   to={l.to}
                   className="flex items-center gap-3 p-4 border border-white/10 hover:border-white/20 bg-white/3 hover:bg-white/6 transition-colors"
                 >
-                  <l.icon size={17} color="var(--lilac)" />
+                  <l.icon size={17} color="var(--accent)" />
                   <span className="text-sm text-zinc-300 font-medium">
                     {l.label}
                   </span>
@@ -391,7 +381,7 @@ const Dashboard = () => {
             </div>
           </Box>
 
-          <Box className="lg:col-span-2" variant="black">
+          <Box className="lg:col-span-2">
             <div className="flex items-center justify-between mb-8">
               <h2 className="kicker">
                 Recent Journal Entries
